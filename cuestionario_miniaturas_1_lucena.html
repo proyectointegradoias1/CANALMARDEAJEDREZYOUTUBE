@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Miniaturas Animadas 1 - Lucena</title>
+    <style>
+        :root {
+            --primary: #1b365d;
+            --primary-light: #2b4c7e;
+            --accent: #d4af37;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --correct: #2e7d32;
+            --correct-bg: #e8f5e9;
+            --incorrect: #e65100;
+            --incorrect-bg: #fff3e0;
+            --border: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            color: #e0e6ed;
+        }
+
+        .quiz-tracker {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: #eef2f7;
+            border-color: var(--primary-light);
+        }
+
+        .option-btn[disabled] {
+            cursor: default;
+        }
+
+        .option-btn .prefix {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 25px;
+        }
+
+        .option-btn.btn-correct {
+            background-color: var(--correct) !important;
+            color: white !important;
+            border-color: var(--correct) !important;
+        }
+
+        .option-btn.btn-incorrect {
+            background-color: var(--incorrect) !important;
+            color: white !important;
+            border-color: var(--incorrect) !important;
+        }
+
+        .feedback-box {
+            margin-top: 15px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.correct {
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct);
+            color: #1b5e20;
+        }
+
+        .feedback-box.incorrect {
+            background-color: var(--incorrect-bg);
+            border: 1px solid var(--incorrect);
+            color: #e65100;
+        }
+
+        #results-card {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-top: 25px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            font-size: 2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .score-circle span {
+            font-size: 0.8rem;
+            font-weight: normal;
+            opacity: 0.8;
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            background: var(--primary-light);
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.4rem; }
+            .question-card { padding: 18px; }
+            .option-btn { padding: 10px 12px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Cuestionario: Miniaturas Animadas 1 &ndash; Lucena</h1>
+        <p>Mar de Ajedrez &bull; Historia, Táctica y Legado de Luis Ramírez de Lucena</p>
+    </header>
+
+    <div class="quiz-tracker">
+        <div>Preguntas respondidas: <span id="answered-count">0</span> / 12</div>
+        <div>Puntuación: <span id="current-score">0</span></div>
+    </div>
+    <div class="progress-bar-container" style="margin-top: -10px; margin-bottom: 20px;">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div id="quiz-container">
+        <!-- Las preguntas se cargarán dinámicamente mediante JS -->
+    </div>
+
+    <div id="results-card">
+        <h2>¡Cuestionario Completado!</h2>
+        <div class="score-circle">
+            <div id="final-score">0/12</div>
+            <span id="final-percentage">0%</span>
+        </div>
+        <p id="feedback-message" style="font-size: 1.1rem; margin-top: 15px; font-weight: 500;"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Reiniciar Cuestionario</button>
+    </div>
+</div>
+
+<script>
+    // Distribución exacta al 25%: 3 respuestas A (0), 3 B (1), 3 C (2) y 3 D (3)
+    const questions = [
+        {
+            question: "1. ¿Quién fue Luis Ramírez de Lucena y por qué es célebre en la historia del ajedrez?",
+            options: [
+                "Un maestro italiano del siglo XIX creador de la defensa siciliana.",
+                "Un autor español del siglo XV que publicó el libro impreso sobre ajedrez moderno más antiguo que se conserva.",
+                "Un campeón mundial ruso especializado exclusivamente en finales de alfiles.",
+                "El inventor del reloj mecánico de competición utilizado en los torneos internacionales."
+            ],
+            correct: 1, // B
+            explanation: "Luis Ramírez de Lucena publicó hacia 1497 el incunable más antiguo que se conserva sobre las reglas del ajedrez moderno."
+        },
+        {
+            question: "2. ¿En qué ciudad española y alrededor de qué año se publicó la famosa obra de Lucena?",
+            options: [
+                "En Madrid, en el año 1615.",
+                "En Sevilla, en el año 1561.",
+                "En Salamanca, alrededor del año 1497.",
+                "En Toledo, en el año 1350."
+            ],
+            correct: 2, // C
+            explanation: "La obra fue impresa en Salamanca alrededor de 1497, mientras Lucena cursaba estudios universitarios en dicha ciudad."
+        },
+        {
+            question: "3. ¿En qué consiste la combinación táctica conocida mundialmente como el «Mate de Lucena»?",
+            options: [
+                "En un sacrificio de Dama en la octava fila (como Dg8+) para encerrar al Rey enemigo y darle mate ahogado con el Caballo (Cf7#).",
+                "En un ataque directo de dos torres alineadas en la séptima fila sin ayuda de piezas menores.",
+                "En la coronación simultánea de tres peones centrales en menos de diez jugadas.",
+                "En un sacrificio de ambos alfiles sobre los peones de f7 y g7 en la apertura."
+            ],
+            correct: 0, // A
+            explanation: "El Mate de Lucena es el patrón clásico del mate de la coz: tras un jaque doble de Caballo y Dama, se sacrifica la Dama en g8 obligando a la Torre a capturarla y bloqueando la única casilla de escape del Rey."
+        },
+        {
+            question: "4. ¿Con qué otro nombre popular se conoce en español al patrón de jaque mate descrito por Lucena?",
+            options: [
+                "Mate del pasillo.",
+                "Mate de las charreteras.",
+                "Mate de Anastasia.",
+                "Mate de la coz."
+            ],
+            correct: 3, // D
+            explanation: "Se denomina «mate de la coz» porque el Caballo asesta el golpe mortal desde la distancia de salto mientras el Rey contrario queda asfixiado por sus propias piezas."
+        },
+        {
+            question: "5. ¿Qué recurso táctico previo resulta indispensable para forzar al Rey rival hacia la esquina antes del sacrificio de Dama en el Mate de Lucena?",
+            options: [
+                "Un cambio forzoso de torres en el centro del tablero.",
+                "Un jaque doble (de Caballo y Dama) que obliga al Rey a refugiarse en la casilla de la esquina (Rh8).",
+                "Una clavada absoluta sobre el peón de la columna de torre.",
+                "La promoción de un peón a caballo en la primera fila."
+            ],
+            correct: 1, // B
+            explanation: "Al recibir jaque doble (por ejemplo, con Ch6+ descubriendo el ataque de la Dama), el Rey no puede capturar ninguna de las dos piezas atacantes y está obligado a moverse a la esquina."
+        },
+        {
+            question: "6. Además de su célebre mini-combinación de mate, ¿en qué otro campo fundamental de la teoría dejó Lucena una posición que lleva su nombre?",
+            options: [
+                "En las defensas semiabiertas contra 1.e4.",
+                "En los finales de alfiles de distinto color.",
+                "En los finales de Torres y peón (la maniobra de «construir el puente»).",
+                "En los gambitos de flanco con piezas menores."
+            ],
+            correct: 2, // C
+            explanation: "La «Posición de Lucena» es el final teórico más importante de Torre y peón contra Torre, resuelto mediante la técnica de construir un puente con la Torre."
+        },
+        {
+            question: "7. ¿Cuál es la idea esencial de la maniobra de «construir el puente» en la Posición de Lucena?",
+            options: [
+                "Situar la Torre propia en la cuarta fila para interponerla y frenar los jaques verticales de la Torre rival cuando salga el Rey.",
+                "Colocar el Rey propio detrás del peón pasado para empujarlo hasta la octava fila.",
+                "Entregar el peón pasado a cambio de encerrar al Rey contrario en la banda.",
+                "Ofrecer el cambio de torres en la primera fila para entrar en un final de peones."
+            ],
+            correct: 0, // A
+            explanation: "Al colocar la Torre en la cuarta fila (o quinta desde negras), se crea un escudo que bloquea los jaques horizontales/verticales del defensor y garantiza la coronación."
+        },
+        {
+            question: "8. ¿Qué dos piezas experimentaron un aumento revolucionario de movilidad a finales del siglo XV, reflejado en el libro de Lucena?",
+            options: [
+                "El Rey y el Caballo.",
+                "La Torre y el Peón.",
+                "El Caballo y la Torre.",
+                "La Dama y el Alfil."
+            ],
+            correct: 3, // D
+            explanation: "En esa época se consolidó el ajedrez «de la dama», otorgando a la Dama y al Alfil su largo alcance actual frente al lento movimiento medieval."
+        },
+        {
+            question: "9. ¿Cuántos problemas o «juegos de partido» recopiló Lucena en su tratado de 1497?",
+            options: [
+                "50 posiciones de apertura.",
+                "150 problemas y estudios tácticos (CL juegos de partido).",
+                "500 partidas completas de torneos europeos.",
+                "12 estudios exclusivos de finales de caballos."
+            ],
+            correct: 1, // B
+            explanation: "El título completo de su obra rezaba: «Repetición de Amores y Arte de Ajedrez con CL juegos de partido» (150 problemas)."
+        },
+        {
+            question: "10. ¿Qué estructura literaria peculiar tenía el libro publicado por Lucena en 1497?",
+            options: [
+                "Era un diccionario alfabético de términos militares.",
+                "Estaba escrito íntegramente en verso rimado en latín clásico.",
+                "Combinaba una primera parte filosófica sobre el amor («Repetición de Amores») con una segunda parte dedicada al ajedrez.",
+                "Constaba únicamente de diagramas sin ningún texto explicativo."
+            ],
+            correct: 2, // C
+            explanation: "El volumen unía un discurso académico sobre el amor cortés con un completo manual práctico de ajedrez."
+        },
+        {
+            question: "11. ¿Qué consejo estratégico de apertura ya recomendaba Lucena a los jugadores en su manual de 1497?",
+            options: [
+                "Desarrollar las piezas con rapidez, dominar el centro y no mover varias veces la misma pieza al inicio.",
+                "Avanzar todos los peones de los flancos antes de sacar los caballos.",
+                "Mantener la Dama en la primera fila hasta la jugada cuarenta.",
+                "Evitar a toda costa cualquier intercambio de peones centrales."
+            ],
+            correct: 0, // A
+            explanation: "Lucena formuló principios sorprendentemente modernos sobre el desarrollo armónico, el control central y la seguridad del Rey."
+        },
+        {
+            question: "12. ¿Qué define técnicamente a una «miniatura» en el ajedrez, temática principal de esta sección del canal?",
+            options: [
+                "Una partida jugada en un tablero de bolsillo de tamaño reducido.",
+                "Un final en el que solo quedan los dos reyes sobre el tablero.",
+                "Una partida que termina obligatoriamente en tablas antes de la jugada diez.",
+                "Una partida corta (habitualmente de 20 a 25 jugadas o menos) resuelta mediante un brillante golpe táctico o error decisivo."
+            ],
+            correct: 3, // D
+            explanation: "En ajedrez se llama «miniatura» a toda partida breve (por debajo de las 20-25 jugadas) que destaca por su belleza táctica, combinaciones rápidas o remates instructivos."
+        }
+    ];
+
+    let score = 0;
+    let answeredCount = 0;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+
+        questions.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${qIndex}`;
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.innerText = q.question;
+            card.appendChild(title);
+
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'options-grid';
+
+            const prefixes = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, oIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.id = `btn-${qIndex}-${oIndex}`;
+                btn.onclick = () => handleAnswer(qIndex, oIndex);
+
+                btn.innerHTML = `<span class="prefix">${prefixes[oIndex]})</span> <span>${optText}</span>`;
+                optionsGrid.appendChild(btn);
+            });
+
+            card.appendChild(optionsGrid);
+
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback-box';
+            feedback.id = `feedback-${qIndex}`;
+            card.appendChild(feedback);
+
+            container.appendChild(card);
+        });
+    }
+
+    function handleAnswer(qIndex, selectedIndex) {
+        const q = questions[qIndex];
+        const card = document.getElementById(`q-card-${qIndex}`);
+        const feedback = document.getElementById(`feedback-${qIndex}`);
+
+        // Desactivar los botones de esta pregunta tras responder
+        const buttons = card.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+
+        const isCorrect = (selectedIndex === q.correct);
+
+        if (isCorrect) {
+            score++;
+            document.getElementById(`btn-${qIndex}-${selectedIndex}`).classList.add('btn-correct');
+            feedback.className = 'feedback-box show correct';
+            feedback.innerHTML = `<strong>¡Correcto!</strong> ${q.explanation}`;
+        } else {
+            document.getElementById(`btn-${qIndex}-${selectedIndex}`).classList.add('btn-incorrect');
+            document.getElementById(`btn-${qIndex}-${q.correct}`).classList.add('btn-correct');
+            feedback.className = 'feedback-box show incorrect';
+            feedback.innerHTML = `<strong>Incorrecto.</strong> La respuesta correcta era la <strong>${String.fromCharCode(65 + q.correct)}</strong>.<br>${q.explanation}`;
+        }
+
+        answeredCount++;
+        updateTracker();
+
+        if (answeredCount === questions.length) {
+            setTimeout(showResults, 600);
+        }
+    }
+
+    function updateTracker() {
+        document.getElementById('answered-count').innerText = answeredCount;
+        document.getElementById('current-score').innerText = score;
+        const progressPct = (answeredCount / questions.length) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPct}%`;
+    }
+
+    function showResults() {
+        document.getElementById('quiz-container').style.display = 'none';
+        const resultsCard = document.getElementById('results-card');
+        resultsCard.style.display = 'block';
+
+        const percentage = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+        document.getElementById('final-percentage').innerText = `${percentage}%`;
+
+        const msgBox = document.getElementById('feedback-message');
+        if (score === 12) {
+            msgBox.innerHTML = '&#127942; <strong>¡Estupendo!</strong> Has respondido todas las preguntas correctamente y dominas el legado histórico y táctico de Lucena.';
+            msgBox.style.color = '#2e7d32';
+        } else if (score >= 8) {
+            msgBox.innerHTML = '&#128079; <strong>¡Bastante bien!</strong> Tienes un excelente conocimiento sobre Luis Ramírez de Lucena y sus aportaciones al ajedrez.';
+            msgBox.style.color = '#1565c0';
+        } else if (score >= 6) {
+            msgBox.innerHTML = '&#128214; <strong>¡Bien!</strong> Has captado los conceptos principales, aunque conviene repasar algunos detalles históricos y tácticos.';
+            msgBox.style.color = '#ef6c00';
+        } else {
+            msgBox.innerHTML = '&#128260; <strong>Necesitas mejorar.</strong> Te recomendamos volver a ver el vídeo en el canal <em>Mar de Ajedrez</em> e intentarlo de nuevo.';
+            msgBox.style.color = '#c62828';
+        }
+
+        resultsCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function restartQuiz() {
+        score = 0;
+        answeredCount = 0;
+        updateTracker();
+        document.getElementById('results-card').style.display = 'none';
+        document.getElementById('quiz-container').style.display = 'block';
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicializar el cuestionario al cargar
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
