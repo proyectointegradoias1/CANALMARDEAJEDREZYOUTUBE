@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: El Ahogado (Parte 1) - Mar de Ajedrez</title>
+    <style>
+        :root {
+            --primary: #1b365d;
+            --primary-dark: #122540;
+            --accent: #d4af37;
+            --accent-hover: #b8972a;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --success: #2e7d32;
+            --success-bg: #e8f5e9;
+            --error: #c62828;
+            --error-bg: #ffebee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border-top: 6px solid var(--accent);
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        header p {
+            color: var(--accent);
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            height: 6px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-body {
+            padding: 30px;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background-color: #fdfbf7;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: var(--success-bg) !important;
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--error-bg) !important;
+            border-color: var(--error) !important;
+            color: var(--error) !important;
+        }
+
+        .explanation {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background-color: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            font-size: 0.9rem;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .results-container {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .results-container h2 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .results-container p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+        }
+
+        .restart-btn {
+            background-color: var(--accent);
+            color: var(--primary-dark);
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .restart-btn:hover {
+            background-color: var(--accent-hover);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Mar de Ajedrez</h1>
+        <p>Cuestionario Interactivo: El Ahogado (Parte 1)</p>
+    </header>
+
+    <div class="stats-bar">
+        <span id="question-counter">Respondidas: 0 de 12</span>
+        <span id="score-counter">Aciertos: 0</span>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="quiz-body" id="quiz-container">
+        <!-- Las preguntas se inyectan dinámicamente mediante JavaScript -->
+    </div>
+
+    <div class="results-container" id="results-container">
+        <h2>¡Cuestionario Completado!</h2>
+        <p id="final-score-text"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Reiniciar Cuestionario</button>
+    </div>
+</div>
+
+<script>
+    // Distribución exacta de respuestas correctas: 3 en A (0), 3 en B (1), 3 en C (2), 3 en D (3)
+    const questions = [
+        {
+            q: "1. ¿Cómo define el canal Mar de Ajedrez el concepto de 'ahogado' en una posición?",
+            options: [
+                "A) Como la imposibilidad absoluta de mover piezas o peones de manera legal cuando el rey no está en jaque.",
+                "B) Como una situación donde el rey recibe jaque mate inevitablemente en tres movimientos.",
+                "C) Como el intercambio mutuo de piezas principales (zugzwang absoluto).",
+                "D) Como la rendición obligatoria por falta de tiempo en el reloj."
+            ],
+            answer: 0, // A
+            explanation: "El ahogado ocurre cuando no se dispone de ninguna jugada legal y el rey no está en jaque, constituyendo una forma de conseguir tablas."
+        },
+        {
+            q: "2. En la histórica partida entre Chigorin y el Dr. Tarrasch (Ostende, 1905), ¿qué jugada realizó erróneamente Chigorin que arruinó sus opciones defensivas?",
+            options: [
+                "A) Rey g4, entregando inmediatamente la iniciativa al flanco de dama.",
+                "B) G por f4, permitiendo al Dr. Tarrasch alejar al rey y ganar con el peón.",
+                "C) H3, bloqueando las casillas límites de manera incorrecta.",
+                "D) Rey e3, permitiendo el contraataque central de las negras."
+            ],
+            answer: 1, // B
+            explanation: "Chigorin jugó g por f4 en vez de la sutil rey g4, lo que permitió que Tarrasch se comiera los peones y terminara ganando."
+        },
+        {
+            q: "3. ¿Cuál era la jugada defensiva precisa y astuta que debió realizar Chigorin para entablar su partida ante el Dr. Tarrasch?",
+            options: [
+                "A) Rey e5, ocupando las casillas conjugadas del centro.",
+                "B) G6, creando una barrera infranqueable de peones.",
+                "C) H4, buscando un ataque a la desesperada en el flanco de rey.",
+                "D) Rey g4, preparando un sistema defensivo con amenazas de ahogado y contrajuego."
+            ],
+            answer: 3, // D
+            explanation: "La jugada salvadora era Rey g4, impidiendo los planes ganadores sencillos y conduciendo a defensas sólidas como las tablas."
+        },
+        {
+            q: "4. En el duelo entre el noveno campeón mundial Mikhail Tal y el maestro internacional Mark Dvoretsky, ¿cómo calificaba el vídeo la personalidad de Tal?",
+            options: [
+                "A) Como un jugador excesivamente rígido y temeroso.",
+                "B) Como alguien muy chistoso e increíble, que disfrutaba bromeando en las partidas.",
+                "C) Como un maestro puramente posicional sin interés por la táctica.",
+                "D) Como un analista frío que nunca sonreía frente al tablero."
+            ],
+            answer: 1, // B
+            explanation: "El vídeo destaca que Tal era un personaje muy chistoso e increíble, capaz de hacer bromas divertidas incluso en plena partida."
+        },
+        {
+            q: "5. ¿Qué ocurrió al final del duelo táctico entre Mikhail Tal y Mark Dvoretsky en torno a las casillas conjugadas?",
+            options: [
+                "A) Dvoretsky cometió un error grave de apertura perdiendo la calidad.",
+                "B) Tal abandonó prematuramente al no ver el ahogado.",
+                "C) Se firmaron tablas por mutuo acuerdo antes de iniciar la triangulación.",
+                "D) Dvoretsky ganó el peón pero Tal demostró que tras capturarlo la posición era de tablas."
+            ],
+            answer: 3, // D
+            explanation: "Tal dejó que Dvoretsky le capturara el peón con Rey a4, ya que había calculated perfectamente que conducía a tablas."
+        },
+        {
+            q: "6. En la partida final entre Philip y Mariotti, ¿qué jugada defensiva sutil realizó Philip para defender su estructura ante las amenazas negras?",
+            options: [
+                "A) H3, una jugada clave que previene la progresión directa del adversario.",
+                "B) Rey e3 para centralizar el monarca.",
+                "C) A4 para bloquear el flanco opuesto.",
+                "D) G5 entregando un peón para ganar tiempos."
+            ],
+            answer: 0, // A
+            explanation: "Philip realizó la sutil jugada H3 para sostener la posición antes de llegar al recurso del ahogado."
+        },
+        {
+            q: "7. ¿Qué cita o reflexión célebre de René Labán menciona el vídeo al hablar de jugadas aparentemente sencillas?",
+            options: [
+                "A) 'El ajedrez es la vida en miniatura.'",
+                "B) 'Un peón pasado es un criminal que merece custodia.'",
+                "C) 'No confundir nunca lo simple con la simpleza; lo simple casi siempre es lo mejor.'",
+                "D) 'La táctica fluye donde la estrategia se detiene.'"
+            ],
+            answer: 2, // C
+            explanation: "El ponente recuerda la frase de René Labán: 'No confundir nunca lo simple con la simpleza. La simpleza es otra cosa, pero lo simple casi siempre es lo mejor'."
+        },
+        {
+            q: "8. En el final de partida disputado en Dubai en 1966 entre Sueger y Rubén Rodríguez, ¿por qué se señala que jugar F5 por parte de las blancas habría sido imprudente?",
+            options: [
+                "A) Porque entregaba inmediatamente el alfil de casillas negras.",
+                "B) Porque provocaba un jaque mate en dos jugadas.",
+                "C) Porque permitía el cambio de damas.",
+                "D) Porque permitía la respuesta negra G3, abriendo paso al rey y peones rivales hacia la coronación."
+            ],
+            answer: 3, // D
+            explanation: "Jugar F5 era imprudente porque permitía la réplica G3, desatando una amenaza imparable donde el peón y el rey negro coronaban."
+        },
+        {
+            q: "9. ¿Cómo logró salvar la partida el jugador Stulik en el torneo de Bratislava de 1967 ante las amenazas de Mikel?",
+            options: [
+                "A) Mediante un contraataque de mate directo al flanco de rey.",
+                "B) Creando una red de ahogado tras permitir la captura del peón de C5 y moviendo su rey entre A5 y B6.",
+                "C) Promocionando un nuevo caballo en el centro del tablero.",
+                "D) Forzando la repetición mediante jaques continuos con torre."
+            ],
+            answer: 1, // B
+            explanation: "Stulik permitió la caída de su peón de C5 y utilizó su rey entre A5 y B6 ('cesteando') para forzar un precioso ahogado."
+        },
+        {
+            q: "10. Según se explica en el vídeo, ¿qué utilidad principal aportan los patrones y modelos de ajedrez ya conocidos?",
+            options: [
+                "A) Permiten memorizar aperturas de 40 movimientos sin pensar.",
+                "B) Sirven exclusivamente para torneos oficiales de modalidad rápida.",
+                "C) Evitan por completo el estudio de finales de torres.",
+                "D) Generan una familiaridad que produce la sensación de lo ya visto, ayudando a jugar mejor."
+            ],
+            answer: 3, // D
+            explanation: "Cuantas más posiciones conozcamos y nos familiaricemos con los modelos, mejor ajedrez jugaremos gracias a la sensación de lo ya visto."
+        },
+        {
+            q: "11. ¿Quién es el maestro internacional coautor del canal Mar de Ajedrez que junto con el profesor Rafael González Custodio elabora vídeos y también se encarga de realizar los cuestionarios finales para el canal?",
+            options: [
+                "A) Agustín García Luque",
+                "B) Mark Dvoretsky",
+                "C) René Labán",
+                "D) Rubén Rodríguez"
+            ],
+            answer: 0, // A
+            explanation: "El maestro internacional coautor del canal Mar de Ajedrez que colabora estrechamente elaborando vídeos y cuestionarios finales junto a Rafael González Custodio es Agustín García Luque."
+        },
+        {
+            q: "12. ¿Qué temática anuncia el canal Mar de Ajedrez que se abordará en los próximos vídeos de la serie?",
+            options: [
+                "A) Aperturas abiertas del siglo XIX basadas en gambitos de rey.",
+                "B) Finales de torres creados por compositores para volvernos locos de admiración estética.",
+                "C) Estrategias defensivas contra la defensa siciliana.",
+                "D) Torneos rápidos jugados en línea durante la pandemia."
+            ],
+            answer: 1, // B
+            explanation: "El narrador indica que los próximos vídeos tratarán finales de ahogado sacados de compositores con una estética tan brillante que roza la locura."
+        }
+    ];
+
+    let score = 0;
+    let answered = new Array(questions.length).fill(false);
+
+    function loadQuiz() {
+        const quizContainer = document.getElementById('quiz-container');
+        if (!quizContainer) return;
+        
+        quizContainer.innerHTML = '';
+
+        questions.forEach((qData, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `question-card-${index}`;
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.innerText = qData.q;
+            card.appendChild(title);
+
+            const optionsList = document.createElement('div');
+            optionsList.className = 'options-list';
+
+            qData.options.forEach((optionText, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = optionText;
+                btn.onclick = () => selectOption(index, optIndex, btn, card);
+                optionsList.appendChild(btn);
+            });
+
+            card.appendChild(optionsList);
+
+            const explanation = document.createElement('div');
+            explanation.className = 'explanation';
+            explanation.id = `explanation-${index}`;
+            explanation.innerText = qData.explanation;
+            card.appendChild(explanation);
+
+            quizContainer.appendChild(card);
+        });
+
+        updateProgress();
+    }
+
+    function selectOption(qIndex, optIndex, selectedBtn, card) {
+        if (answered[qIndex]) return;
+        answered[qIndex] = true;
+
+        const correctIndex = questions[qIndex].answer;
+        const buttons = card.querySelectorAll('.option-btn');
+
+        if (optIndex === correctIndex) {
+            selectedBtn.classList.add('correct');
+            score++;
+        } else {
+            selectedBtn.classList.add('incorrect');
+            buttons[correctIndex].classList.add('correct');
+        }
+
+        buttons.forEach(btn => btn.disabled = true);
+        document.getElementById(`explanation-${qIndex}`).style.display = 'block';
+
+        updateProgress();
+
+        if (answered.every(a => a)) {
+            setTimeout(showResults, 1200);
+        }
+    }
+
+    function updateProgress() {
+        const answeredCount = answered.filter(a => a).length;
+        const progressPercent = (answeredCount / questions.length) * 100;
+        
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+        document.getElementById('question-counter').innerText = `Respondidas: ${answeredCount} de ${questions.length}`;
+        document.getElementById('score-counter').innerText = `Aciertos: ${score}`;
+    }
+
+    function showResults() {
+        document.getElementById('quiz-container').style.display = 'none';
+        const resultsContainer = document.getElementById('results-container');
+        resultsContainer.style.display = 'block';
+
+        let message = `Has obtenido ${score} aciertos de ${questions.length}. `;
+        if (score === questions.length) {
+            message += "¡Excelente! Dominas perfectamente los conceptos del ahogado expuestos en el canal.";
+        } else if (score >= 8) {
+            message += "¡Muy bien! Tienes un gran conocimiento táctico de los finales analizados.";
+        } else {
+            message += "Buen intento. Te invitamos a repasar de nuevo el vídeo para afianzar los conceptos.";
+        }
+
+        document.getElementById('final-score-text').innerText = message;
+    }
+
+    function restartQuiz() {
+        score = 0;
+        answered.fill(false);
+        document.getElementById('results-container').style.display = 'none';
+        document.getElementById('quiz-container').style.display = 'block';
+        loadQuiz();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadQuiz);
+</script>
+
+</body>
+</html>
