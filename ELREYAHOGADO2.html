@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: El Rey Ahogado 2 - MARdeAJEDREZ</title>
+    <style>
+        :root {
+            --primary: #1b365d;
+            --primary-light: #2b4c7e;
+            --accent: #d4af37;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --correct: #2e7d32;
+            --correct-bg: #e8f5e9;
+            --incorrect: #e65100;
+            --incorrect-bg: #fff3e0;
+            --border: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            color: #e0e6ed;
+        }
+
+        .quiz-tracker {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-top: -10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: #eef2f7;
+            border-color: var(--primary-light);
+        }
+
+        .option-btn[disabled] {
+            cursor: default;
+        }
+
+        .option-btn .prefix {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 25px;
+        }
+
+        .option-btn.btn-correct {
+            background-color: var(--correct) !important;
+            color: white !important;
+            border-color: var(--correct) !important;
+        }
+
+        .option-btn.btn-incorrect {
+            background-color: var(--incorrect) !important;
+            color: white !important;
+            border-color: var(--incorrect) !important;
+        }
+
+        .feedback-box {
+            margin-top: 15px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.correct {
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct);
+            color: #1b5e20;
+        }
+
+        .feedback-box.incorrect {
+            background-color: var(--incorrect-bg);
+            border: 1px solid var(--incorrect);
+            color: #e65100;
+        }
+
+        #results-card {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-top: 25px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            font-size: 2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .score-circle span {
+            font-size: 0.8rem;
+            font-weight: normal;
+            opacity: 0.8;
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            background: var(--primary-light);
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.4rem; }
+            .question-card { padding: 18px; }
+            .option-btn { padding: 10px 12px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Cuestionario: El Rey Ahogado 2</h1>
+        <p>MARdeAJEDREZ &bull; Recursos Defensivos y Partidas Magistrales</p>
+    </header>
+
+    <div class="quiz-tracker">
+        <div>Preguntas respondidas: <span id="answered-count">0</span> / 12</div>
+        <div>Puntuación: <span id="current-score">0</span></div>
+    </div>
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div id="results-card">
+        <h2>¡Cuestionario Completado!</h2>
+        <div class="score-circle">
+            <div id="final-score">0/12</div>
+            <span id="final-percentage">0%</span>
+        </div>
+        <p id="feedback-message" style="font-size: 1.1rem; margin-top: 15px; font-weight: 500;"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Reiniciar Cuestionario</button>
+    </div>
+</div>
+
+<script>
+    // Distribución exacta del 25 %: 3 respuestas A (0), 3 B (1), 3 C (2) y 3 D (3)
+    const questions = [
+        {
+            question: "1. ¿Cuál es la diferencia fundamental entre el «ahogado» y el «zugzwang» explicada al inicio de la lección?",
+            options: [
+                "En el ahogado el rey está en jaque continuo, mientras que en el zugzwang solo quedan peones en el tablero.",
+                "En el ahogado no se está en jaque y no existe ninguna jugada legal posible (tablas), mientras que en el zugzwang sí se puede mover pero cualquier jugada empeora la posición.",
+                "El ahogado solo ocurre en finales de torres y el zugzwang únicamente en finales de damas.",
+                "No existe diferencia técnica; ambos términos significan derrota inmediata por falta de jugadas."
+            ],
+            correct: 1, // B
+            explanation: "En el ahogado el bando al que le toca mover no sufre jaque ni tiene jugadas legales (lo que fuerza tablas), mientras que en el zugzwang tiene movimientos legales pero todos dañan su posición."
+        },
+        {
+            question: "2. ¿Qué frase humorística de un amigo cita el presentador para resumir el alivio que supone hallar este recurso en una posición inferior?",
+            options: [
+                "«Estando ahogado en ajedrez se respira mejor».",
+                "«Más vale rey ahogado que torre volando».",
+                "«Cuando el rey se encierra, el peón se duerme».",
+                "«En la esquina del tablero nadie pasa frío»."
+            ],
+            correct: 0, // A
+            explanation: "El presentador recuerda la expresión «estando ahogado en ajedrez se respira mejor» para ilustrar cómo este recurso permite salvar partidas que parecían perdidas."
+        },
+        {
+            question: "3. En la partida entre Mijaíl Chigorin y Siegbert Tarrasch (Ostende, 1905), ¿por qué perdió Chigorin tras capturar el peón con gxf5?",
+            options: [
+                "Porque permitió un jaque doble de dama y caballo en el centro.",
+                "Porque dejó encerrada su propia torre detrás de la cadena de peones.",
+                "Porque entró en una posición de tablas por repetición de jugadas.",
+                "Porque tras la recaptura negra, Tarrasch ocupó las «casillas límite» del peón, lo capturó e hizo «el tobogán» con su peón f para coronar."
+            ],
+            correct: 3, // D
+            explanation: "Al cambiar en f5, Chigorin permitió que el rey negro accediera a las casillas límite a la izquierda del peón, ganándolo y abriendo paso decisivo al peón pasado de la columna f."
+        },
+        {
+            question: "4. En esa misma partida de Ostende (1905), ¿con qué secuencia táctica habría logrado Chigorin salvar las tablas mediante el ahogado?",
+            options: [
+                "Jugando inmediatamente f6 para coronar antes que las negras.",
+                "Retirando el rey a f1 para esperar al rey negro en la primera fila.",
+                "Jugando Rg4, seguida de g6 cuando el rey negro se interna y Rh5 ante ...h6, dejando al rey blanco sin jugadas legales.",
+                "Entregando el peón de g con g6+ en la primera jugada para despejar la columna."
+            ],
+            correct: 2, // C
+            explanation: "Con Rg4 y el posterior avance g6 seguido de Rh5 (si las negras juegan ...h6), el rey blanco queda encerrado en el borde sin movimientos legales en cuanto cae su último peón."
+        },
+        {
+            question: "5. En el segundo final analizado en el vídeo, el noveno campeón mundial Mijaíl Tal conduce las piezas blancas en un duelo de triangulación. ¿Quién conducía las piezas negras?",
+            options: [
+                "El célebre entrenador y autor Mark Dvoretsky.",
+                "El gran maestro danés Bent Larsen.",
+                "El campeón mundial Tigran Petrosian.",
+                "El gran maestro Viktor Korchnoi."
+            ],
+            correct: 0, // A
+            explanation: "La partida enfrentó a Mijaíl Tal («el mago de Riga») con blancas contra el prestigioso entrenador e investigador de finales Mark Dvoretsky con negras."
+        },
+        {
+            question: "6. En el final entre Tal y Dvoretsky, tras jugar al «ratón y al gato» en torno a las casillas g3 y f5, ¿cómo logra Tal entablar después de permitir ...Rf5?",
+            options: [
+                "Capturando dos peones negros en el flanco de dama.",
+                "Forzando la oposición frontal en la casilla e4.",
+                "Avanzando su peón pasado hasta la séptima fila con jaque.",
+                "Jugando Rh4!, entregando su último peón para quedar ahogado en el borde del tablero tras la captura."
+            ],
+            correct: 3, // D
+            explanation: "Tal cede voluntariamente la casilla f5 a Dvoretsky porque había calculado Rh4!, dejando al rey blanco sin jugadas legales una vez que las negras capturan el peón."
+        },
+        {
+            question: "7. En el final entre Filip y Mariotti, después de que las negras jueguen ...h5 para impedir Rg4, ¿por qué pierde h4 y cuál es la jugada salvadora?",
+            options: [
+                "h4 pierde por ...Re5 y la jugada salvadora es Rg1.",
+                "h4 pierde tras ...Re3 y oposición lateral para capturar ambos peones, mientras que h3! prepara el recurso salvador Rh4!.",
+                "h4 pierde por jaque perpetuo y la jugada correcta es f5.",
+                "h4 pierde porque el rey blanco queda fuera del cuadrado y la única jugada es Rf1."
+            ],
+            correct: 1, // B
+            explanation: "Si las blancas avanzan h4, el rey negro penetra por e3 y gana los dos peones mediante oposición lateral; en cambio, la sutil h3! deja lista la casilla h4 para forzar el ahogado."
+        },
+        {
+            question: "8. Al elogiar la estética y eficacia de la jugada Rh4 en el final de Filip contra Mariotti, ¿qué célebre frase de René Lavand cita el presentador?",
+            options: [
+                "«No se puede hacer más lento».",
+                "«El ajedrez es el arte de la paciencia».",
+                "«No confundir nunca lo simple con la simpleza».",
+                "«Quien guarda un tiempo, guarda un tesoro»."
+            ],
+            correct: 2, // C
+            explanation: "El presentador destaca la profundidad de una jugada aparentemente sencilla recordando el aforismo de René Lavand: «No confundir nunca lo simple con la simpleza»."
+        },
+        {
+            question: "9. En el final entre Seger y Rubén Rodríguez (1966), ¿por qué resultaría perdedor para las blancas avanzar f5 de inmediato?",
+            options: [
+                "Porque el peón es capturado al paso en la siguiente jugada.",
+                "Porque tras ...g3 se inicia una carrera en la que, mientras el rey blanco frena el peón h, el rey negro captura en a2 y corona su peón de a3.",
+                "Porque el rey negro da mate en tres jugadas en el centro del tablero.",
+                "Porque las blancas pierden el derecho a tomar la oposición distante."
+            ],
+            correct: 1, // B
+            explanation: "Tras 1.f5? g3!, el rey blanco queda atado a detener los peones del flanco de rey mientras el rey negro limpia el flanco de dama (capturando en a2) para coronar su peón de a3."
+        },
+        {
+            question: "10. En esa misma partida de 1966 (Seger vs. Rubén Rodríguez), ¿cómo escapan las blancas tras realizar el rodeo con su rey (Re3-Rf2-Rg3) cuando las negras juegan ...Rf5?",
+            options: [
+                "Jugando Rh4!, planteando la doble amenaza de capturar en g4 o quedar ahogadas si las negras toman en f4.",
+                "Retrocediendo con el rey a g2 para defender el peón desde atrás.",
+                "Avanzando el peón de a2 para distraer al rey negro.",
+                "Entregando el peón con f5+ y buscando el ahogado en f1."
+            ],
+            correct: 0, // A
+            explanation: "Al jugar Rh4!, las blancas atacan el peón de g4 y, si las negras capturan el peón de f4, el rey blanco vuelve a quedar en una posición clásica de ahogado."
+        },
+        {
+            question: "11. En el último ejemplo del vídeo, correspondiente al torneo de Bratislava de 1967, ¿qué jugada de refugio realizan las negras tras permitir la captura de su peón de c5?",
+            options: [
+                "...Rc7",
+                "...Rd6",
+                "...Ra5",
+                "...Rb4"
+            ],
+            correct: 2, // C
+            explanation: "Stulík, con las piezas negras, entrega el peón de c5 y juega ...Ra5!, buscando refugio en el borde del tablero para activar el mecanismo de ahogado."
+        },
+        {
+            question: "12. En la posición de Bratislava (1967), ¿qué ocurre después de ...Ra5! si el bando blanco decide NO capturar el peón negro de la banda?",
+            options: [
+                "Las blancas coronan su peón extra con jaque mate inmediato.",
+                "Las negras ganan la partida capturando todos los peones blancos.",
+                "Se aplica la regla de los 50 movimientos de forma automática.",
+                "El rey negro oscila entre las casillas b6 y a5 forzando las tablas por repetición de jugadas (y si captura, queda ahogado)."
+            ],
+            correct: 3, // D
+            explanation: "Si las blancas no capturan el peón negro, el rey negro se mantiene oscilando entre b6 y a5 forjando tablas por repetición; si lo capturan, el rey negro queda ahogado en a5."
+        }
+    ];
+
+    let score = 0;
+    let answeredCount = 0;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+
+        questions.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${qIndex}`;
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.innerText = q.question;
+            card.appendChild(title);
+
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'options-grid';
+
+            const prefixes = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, oIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.id = `btn-${qIndex}-${oIndex}`;
+                btn.onclick = () => handleAnswer(qIndex, oIndex);
+
+                btn.innerHTML = `<span class="prefix">${prefixes[oIndex]})</span> <span>${optText}</span>`;
+                optionsGrid.appendChild(btn);
+            });
+
+            card.appendChild(optionsGrid);
+
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback-box';
+            feedback.id = `feedback-${qIndex}`;
+            card.appendChild(feedback);
+
+            container.appendChild(card);
+        });
+    }
+
+    function handleAnswer(qIndex, selectedIndex) {
+        const q = questions[qIndex];
+        const card = document.getElementById(`q-card-${qIndex}`);
+        const feedback = document.getElementById(`feedback-${qIndex}`);
+
+        const buttons = card.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+
+        const isCorrect = (selectedIndex === q.correct);
+
+        if (isCorrect) {
+            score++;
+            document.getElementById(`btn-${qIndex}-${selectedIndex}`).classList.add('btn-correct');
+            feedback.className = 'feedback-box show correct';
+            feedback.innerHTML = `<strong>¡Correcto!</strong> ${q.explanation}`;
+        } else {
+            document.getElementById(`btn-${qIndex}-${selectedIndex}`).classList.add('btn-incorrect');
+            document.getElementById(`btn-${qIndex}-${q.correct}`).classList.add('btn-correct');
+            feedback.className = 'feedback-box show incorrect';
+            feedback.innerHTML = `<strong>Incorrecto.</strong> La respuesta correcta era la <strong>${String.fromCharCode(65 + q.correct)}</strong>.<br>${q.explanation}`;
+        }
+
+        answeredCount++;
+        updateTracker();
+
+        if (answeredCount === questions.length) {
+            setTimeout(showResults, 600);
+        }
+    }
+
+    function updateTracker() {
+        document.getElementById('answered-count').innerText = answeredCount;
+        document.getElementById('current-score').innerText = score;
+        const progressPct = (answeredCount / questions.length) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPct}%`;
+    }
+
+    function showResults() {
+        document.getElementById('quiz-container').style.display = 'none';
+        const resultsCard = document.getElementById('results-card');
+        resultsCard.style.display = 'block';
+
+        const percentage = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+        document.getElementById('final-percentage').innerText = `${percentage}%`;
+
+        const msgBox = document.getElementById('feedback-message');
+        if (score < 6) {
+            msgBox.innerHTML = 'Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.';
+            msgBox.style.color = '#c62828';
+        } else if (score >= 6 && score <= 7) {
+            msgBox.innerHTML = '¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.';
+            msgBox.style.color = '#ef6c00';
+        } else if (score >= 8 && score <= 11) {
+            msgBox.innerHTML = '¡Bastante bien! Tienes un buen dominio de la lección.';
+            msgBox.style.color = '#1565c0';
+        } else if (score === 12) {
+            msgBox.innerHTML = '¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.';
+            msgBox.style.color = '#2e7d32';
+        }
+
+        resultsCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function restartQuiz() {
+        score = 0;
+        answeredCount = 0;
+        updateTracker();
+        document.getElementById('results-card').style.display = 'none';
+        document.getElementById('quiz-container').style.display = 'block';
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
