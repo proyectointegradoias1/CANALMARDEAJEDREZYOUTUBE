@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: El Rey Ahogado 2 (Compositores) - MARdeAJEDREZ</title>
+    <style>
+        :root {
+            --primary: #1b365d;
+            --primary-light: #2b4c7e;
+            --accent: #d4af37;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --correct: #2e7d32;
+            --correct-bg: #e8f5e9;
+            --incorrect: #e65100;
+            --incorrect-bg: #fff3e0;
+            --border: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            color: #e0e6ed;
+        }
+
+        .quiz-tracker {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-top: -10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: #eef2f7;
+            border-color: var(--primary-light);
+        }
+
+        .option-btn[disabled] {
+            cursor: default;
+        }
+
+        .option-btn .prefix {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 25px;
+        }
+
+        .option-btn.btn-correct {
+            background-color: var(--correct) !important;
+            color: white !important;
+            border-color: var(--correct) !important;
+        }
+
+        .option-btn.btn-incorrect {
+            background-color: var(--incorrect) !important;
+            color: white !important;
+            border-color: var(--incorrect) !important;
+        }
+
+        .feedback-box {
+            margin-top: 15px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.correct {
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct);
+            color: #1b5e20;
+        }
+
+        .feedback-box.incorrect {
+            background-color: var(--incorrect-bg);
+            border: 1px solid var(--incorrect);
+            color: #e65100;
+        }
+
+        #results-card {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-top: 25px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            font-size: 2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .score-circle span {
+            font-size: 0.8rem;
+            font-weight: normal;
+            opacity: 0.8;
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            background: var(--primary-light);
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.4rem; }
+            .question-card { padding: 18px; }
+            .option-btn { padding: 10px 12px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Cuestionario: El Rey Ahogado 2</h1>
+        <p>MARdeAJEDREZ &bull; Estudios Artísticos de Grandes Compositores</p>
+    </header>
+
+    <div class="quiz-tracker">
+        <div>Preguntas respondidas: <span id="answered-count">0</span> / 12</div>
+        <div>Puntuación: <span id="current-score">0</span></div>
+    </div>
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div id="results-card">
+        <h2>¡Cuestionario Completado!</h2>
+        <div class="score-circle">
+            <div id="final-score">0/12</div>
+            <span id="final-percentage">0%</span>
+        </div>
+        <p id="feedback-message" style="font-size: 1.1rem; margin-top: 15px; font-weight: 500;"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Reiniciar Cuestionario</button>
+    </div>
+</div>
+
+<script>
+    // Distribución exacta del 25 %: 3 respuestas A (0), 3 B (1), 3 C (2) y 3 D (3)
+    const questions = [
+        {
+            question: "1. ¿Qué reflexión pedagógica de un escritor francés menciona el presentador al inicio del vídeo para animar a pausar la lección e intentar resolver los estudios?",
+            options: [
+                "Que en los finales de peones la memoria vale más que el cálculo concreto.",
+                "Que si se le enseña algo directamente a un niño, se le priva del placer de descubrirlo por sí mismo.",
+                "Que los estudios artísticos solo sirven para jugadores con título de gran maestro.",
+                "Que nunca debe entregarse un peón sin haber desarrollado antes todas las piezas."
+            ],
+            correct: 1, // B
+            explanation: "El presentador recuerda esta cita para invitar a detener el vídeo e intentar hallar la solución por cuenta propia antes de ver la demostración."
+        },
+        {
+            question: "2. En el primer estudio del vídeo (de un compositor soviético), ¿qué sorprendente primera jugada realizan las blancas para iniciar el plan de salvación?",
+            options: [
+                "Avanzar el peón a h7 para amenazar la coronación inmediata.",
+                "Retroceder con el rey a g2 para esperar el avance de los peones negros.",
+                "Capturar el peón negro con Rxf5, entregando paso al peón g rival para buscar el refugio del ahogado en h6.",
+                "Jugar f4 para bloquear la cadena de peones en el centro del tablero."
+            ],
+            correct: 2, // C
+            explanation: "Tras capturar en f5 (Rxf5), las blancas obligan al peón g negro a avanzar y preparan el encierro mutuo de reyes en la columna h."
+        },
+        {
+            question: "3. En ese mismo primer estudio soviético, una vez que el rey blanco se sitúa en h6 y el rey negro queda encerrado en h8, ¿por qué las blancas logran tablas si las negras coronan Dama o Torre en g1?",
+            options: [
+                "Porque el rey blanco carece de movimientos legales y no está en jaque, quedando en posición de ahogado.",
+                "Porque las blancas capturan la pieza recién coronada en la siguiente jugada.",
+                "Porque se aplica automáticamente la regla de los cincuenta movimientos sin captura.",
+                "Porque el peón blanco de h5 corona simultáneamente dando jaque mate."
+            ],
+            correct: 0, // A
+            explanation: "Tanto si las negras promocionan Dama como Torre en g1, el rey blanco en h6 queda sin ninguna jugada legal disponible y se decretan tablas por ahogado."
+        },
+        {
+            question: "4. En el estudio del compositor ruso Nikolay Grigoriev, si las blancas coronan una Dama tras la carrera de peones, las negras coronan también y fuerzan tablas por ahogado. ¿Con qué jugada evita esto el bando blanco?",
+            options: [
+                "Retirando su rey a la primera fila antes de avanzar el peón.",
+                "Promocionando a Caballo para dar jaque doble en la octava fila.",
+                "Entregando su peón pasado para buscar la oposición distante.",
+                "Realizando una subpromoción a Torre, de modo que al capturar la futura dama negra el rey rival conserve jugadas legales."
+            ],
+            correct: 3, // D
+            explanation: "La subpromoción a Torre es el tema central del estudio de Grigoriev: evita el ahogado del rey negro tras capturar su dama recién coronada."
+        },
+        {
+            question: "5. En el estudio de Grigoriev, después de capturar la dama recién coronada de las negras con la Torre, ¿qué recurso técnico fundamental utilizan las blancas para imponerse en el final resultante?",
+            options: [
+                "El mate de la coz en la esquina del tablero.",
+                "Un jaque perpetuo por la tercera fila hasta rendir al rey contrario.",
+                "La maniobra de construir el puente con la torre en cuarta fila.",
+                "La oposición con su rey (jugando Rb3) para capturar el peón negro de f3 y coronar el suyo propio."
+            ],
+            correct: 3, // D
+            explanation: "Tras el cambio de piezas, el rey blanco gana la oposición (Rb3), captura el peón enemigo de f3 y escolta su propio peón f hacia la coronación."
+        },
+        {
+            question: "6. En el tercer estudio analizado, obra del compositor uruguayo Julio César Infantozzi, las blancas parecen perdidas por tener peones de menos y estar en zugzwang. ¿Qué recurso táctico utilizan para lograr el ahogado?",
+            options: [
+                "Un «regate» defensivo sacrificando los peones de c5 (con c6) y g5 (con g6) para quedarse sin movimientos legales tras ser capturados.",
+                "El avance directo de su rey hasta la casilla a8 para bloquear los peones negros.",
+                "Un cambio masivo de piezas menores en el centro del tablero.",
+                "La creación de un cuadrado errante ganador en el flanco de dama."
+            ],
+            correct: 0, // A
+            explanation: "Tras Rh4 y ...gxf4, Infantozzi aplica un regate de peones (c6 y g6) para desprenderse de sus peones móviles y dejar al rey blanco ahogado."
+        },
+        {
+            question: "7. En el estudio de Julio César Infantozzi, ¿por qué las negras se ven obligadas a capturar los peones blancos entregados con c6 y g6?",
+            options: [
+                "Porque el reglamento obliga siempre a capturar cuando un peón avanza dos casillas.",
+                "Porque de no capturarlos quedarían en posición de jaque mate en dos jugadas.",
+                "Porque si no los capturan, los peones blancos siguen avanzando y coronan antes que los peones negros.",
+                "Porque ambos peones están clavados contra el rey negro en la octava fila."
+            ],
+            correct: 2, // C
+            explanation: "La amenaza real de coronación de los peones blancos impide a las negras ignorar las entregas, forzando las capturas que sellan el ahogado."
+        },
+        {
+            question: "8. En el cuarto estudio del vídeo, compuesto por el maestro de la composición Leonid Kubbel, las blancas se enfrentan a un «cuadrado errante» negro (peones en b y d). ¿Cuál es la primera jugada correcta del rey blanco?",
+            options: [
+                "Rg2, alejándose hacia el flanco de rey para buscar tablas por repetición.",
+                "Rd4, dirigiéndose hacia el peón de d para capturarlo y dejar vivo precisamente el peón negro de la columna b.",
+                "Rb4, con la intención de eliminar primero el peón negro de la columna b.",
+                "Ra6, intentando encerrar al rey negro antes de que avance ningún peón."
+            ],
+            correct: 1, // B
+            explanation: "Con Rd4 las blancas eliminan el peón d y permiten que sobreviva el peón b, pieza clave para ejecutar el mecanismo posterior del ahogado."
+        },
+        {
+            question: "9. En el estudio de Leonid Kubbel, ¿por qué interesa a las blancas que sobreviva el peón negro de la columna b en lugar del peón de la columna d?",
+            options: [
+                "Porque el peón de la columna b nunca puede promocionar a dama según las reglas de composición.",
+                "Porque el peón de d avanza el doble de rápido hacia la primera fila.",
+                "Porque el rey negro queda bloqueado detrás de su propio peón en d2.",
+                "Porque al refugiarse el rey blanco en la casilla a8, el peón negro en la columna b cubre las casillas de salida de la columna a y permite el ahogado."
+            ],
+            correct: 3, // D
+            explanation: "El peón negro en la columna b controla las casillas adyacentes de la columna a cuando el rey blanco se encierra en a8, forzando tablas tras coronar Dama o Torre."
+        },
+        {
+            question: "10. ¿Qué consejo del célebre entrenador Mark Dvoretsky recuerda el presentador al comentar los complejos problemas de compositores como Leonid Kubbel?",
+            options: [
+                "Que conviene memorizar de memoria al menos mil finales de torres antes de competir.",
+                "Que en las partidas de torneo nunca se producen posiciones parecidas a los estudios artísticos.",
+                "Que entrenarse intentando resolver estudios complejos de grandes compositores desarrolla la creatividad del ajedrecista.",
+                "Que los finales de peones deben evitarse siempre cambiando las damas en la apertura."
+            ],
+            correct: 2, // C
+            explanation: "Dvoretsky recomendaba trabajar periódicamente con estudios artísticos complejos porque estimulan la imaginación táctica y la creatividad."
+        },
+        {
+            question: "11. En el estudio final del vídeo, obra del compositor español del siglo XIX Máximo Fontana, ¿con qué célebre tema táctico posterior guarda un estrecho paralelismo la maniobra del rey blanco?",
+            options: [
+                "Con la maniobra de Réti, combinando la amenaza de apoyar los peones propios con el regreso al cuadrado del peón pasado rival.",
+                "Con el mate de Lucena mediante la construcción de un puente en cuarta fila.",
+                "Con el sacrificio griego de alfil sobre el enroque corto en h7.",
+                "Con la defensa Philidor de tercera fila en finales de torres."
+            ],
+            correct: 0, // A
+            explanation: "El estudio de Fontana anticipa la idea geométrica que más tarde sistematizaría Richard Réti: amenazar dos objetivos simultáneamente con el rey."
+        },
+        {
+            question: "12. En el estudio de Máximo Fontana, ¿qué ocurre si las negras rechazan capturar el peón blanco entregado en c6 y juegan directamente ...h5 buscando coronar?",
+            options: [
+                "Las negras ganan de inmediato porque su peón h llega una jugada antes a h1.",
+                "Las blancas juegan c7 y sus peones tejen una red (tipo cuadrado errante) que impide al rey negro llegar a c8, ganando la partida.",
+                "La partida termina en tablas por ahogado del rey negro en la esquina a8.",
+                "Las blancas pierden su peón de b5 y quedan sin contrajuego en el centro."
+            ],
+            correct: 1, // B
+            explanation: "Si las negras no capturan en c6, el avance c7 crea una barrera tipo cuadrado errante que impide al rey negro detener la coronación blanca."
+        }
+    ];
+
+    let score = 0;
+    let answeredCount = 0;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+
+        questions.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${qIndex}`;
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.innerText = q.question;
+            card.appendChild(title);
+
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'options-grid';
+
+            const prefixes = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, oIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.id = `btn-${qIndex}-${oIndex}`;
+                btn.onclick = () => handleAnswer(qIndex, oIndex);
+
+                btn.innerHTML = `<span class="prefix">${prefixes[oIndex]})</span> <span>${optText}</span>`;
+                optionsGrid.appendChild(btn);
+            });
+
+            card.appendChild(optionsGrid);
+
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback-box';
+            feedback.id = `feedback-${qIndex}`;
+            card.appendChild(feedback);
+
+            container.appendChild(card);
+        });
+    }
+
+    function handleAnswer(qIndex, selectedIndex) {
+        const q = questions[qIndex];
+        const card = document.getElementById(`q-card-${qIndex}`);
+        const feedback = document.getElementById(`feedback-${qIndex}`);
+
+        const buttons = card.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+
+        const isCorrect = (selectedIndex === q.correct);
+
+        if (isCorrect) {
+            score++;
+            document.getElementById(`btn-${qIndex}-${selectedIndex}`).classList.add('btn-correct');
+            feedback.className = 'feedback-box show correct';
+            feedback.innerHTML = `<strong>¡Correcto!</strong> ${q.explanation}`;
+        } else {
+            document.getElementById(`btn-${qIndex}-${selectedIndex}`).classList.add('btn-incorrect');
+            document.getElementById(`btn-${qIndex}-${q.correct}`).classList.add('btn-correct');
+            feedback.className = 'feedback-box show incorrect';
+            feedback.innerHTML = `<strong>Incorrecto.</strong> La respuesta correcta era la <strong>${String.fromCharCode(65 + q.correct)}</strong>.<br>${q.explanation}`;
+        }
+
+        answeredCount++;
+        updateTracker();
+
+        if (answeredCount === questions.length) {
+            setTimeout(showResults, 600);
+        }
+    }
+
+    function updateTracker() {
+        document.getElementById('answered-count').innerText = answeredCount;
+        document.getElementById('current-score').innerText = score;
+        const progressPct = (answeredCount / questions.length) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPct}%`;
+    }
+
+    function showResults() {
+        document.getElementById('quiz-container').style.display = 'none';
+        const resultsCard = document.getElementById('results-card');
+        resultsCard.style.display = 'block';
+
+        const percentage = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+        document.getElementById('final-percentage').innerText = `${percentage}%`;
+
+        const msgBox = document.getElementById('feedback-message');
+        if (score < 6) {
+            msgBox.innerHTML = 'Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.';
+            msgBox.style.color = '#c62828';
+        } else if (score >= 6 && score <= 7) {
+            msgBox.innerHTML = '¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.';
+            msgBox.style.color = '#ef6c00';
+        } else if (score >= 8 && score <= 11) {
+            msgBox.innerHTML = '¡Bastante bien! Tienes un buen dominio de la lección.';
+            msgBox.style.color = '#1565c0';
+        } else if (score === 12) {
+            msgBox.innerHTML = '¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.';
+            msgBox.style.color = '#2e7d32';
+        }
+
+        resultsCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function restartQuiz() {
+        score = 0;
+        answeredCount = 0;
+        updateTracker();
+        document.getElementById('results-card').style.display = 'none';
+        document.getElementById('quiz-container').style.display = 'block';
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
