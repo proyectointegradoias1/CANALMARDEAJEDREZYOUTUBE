@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario: El Rey Ahogado 3 — MARdeAJEDREZ</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --primary: #1e3a8a;
+    --green: #2e7d32;
+    --orange: #e65100;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #ffffff;
+    padding: 24px 18px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+  }
+  header p {
+    margin: 0;
+    font-size: 0.95rem;
+    opacity: 0.92;
+  }
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+  .bar-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .stat-ok { color: var(--green); }
+  .stat-err { color: var(--orange); }
+  .btn-reset {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn-reset:hover { background: #e2e8f0; }
+  .progress-wrap {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+  main {
+    max-width: 860px;
+    margin: 24px auto 40px;
+    padding: 0 16px;
+  }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+  .q-title {
+    font-weight: 700;
+    font-size: 1.03rem;
+    margin: 0 0 14px;
+    color: var(--text);
+  }
+  .q-num {
+    display: inline-block;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 0.82rem;
+    padding: 2px 8px;
+    border-radius: 5px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .options {
+    display: grid;
+    gap: 10px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 0.95rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    font-weight: 700;
+    min-width: 22px;
+  }
+  .opt-btn.correct {
+    background: #2e7d32 !important;
+    border-color: #2e7d32 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+  }
+  .opt-btn.wrong {
+    background: #e65100 !important;
+    border-color: #e65100 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+  }
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.93rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.fb-ok {
+    background: #e8f5e9;
+    border-left: 4px solid #2e7d32;
+    color: #1b5e20;
+  }
+  .feedback.fb-err {
+    background: #fff3e0;
+    border-left: 4px solid #e65100;
+    color: #7c2d12;
+  }
+  .final-wrap {
+    max-width: 860px;
+    margin: 0 auto 60px;
+    padding: 0 16px;
+  }
+  .final-panel {
+    display: none;
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 26px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+  .final-panel.show { display: block; }
+  .final-score {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 8px 0 4px;
+  }
+  .final-pct {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .final-msg {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 auto 20px;
+    max-width: 660px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    border: 1px solid #bfdbfe;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cuestionario: El Rey Ahogado 3</h1>
+  <p>Canal MARdeAJEDREZ — Finales de peones, autoahogado y subpromoción (12 preguntas)</p>
+</header>
+
+<div class="sticky-bar">
+  <div class="bar-inner">
+    <div class="stats">
+      <span>Respondidas: <strong id="st-ans">0</strong> / 12</span>
+      <span class="stat-ok">Aciertos: <strong id="st-ok">0</strong></span>
+      <span class="stat-err">Fallos: <strong id="st-err">0</strong></span>
+    </div>
+    <button class="btn-reset" onclick="reiniciarQuiz()">Reiniciar cuestionario</button>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<main id="quiz-container"></main>
+
+<div class="final-wrap">
+  <div class="final-panel" id="final-panel">
+    <h2>Resultado Final</h2>
+    <div class="final-score" id="final-score">0 / 12</div>
+    <div class="final-pct" id="final-pct">0 % de aciertos</div>
+    <div class="final-msg" id="final-msg"></div>
+    <button class="btn-reset" onclick="reiniciarQuiz()">Volver a intentarlo</button>
+  </div>
+</div>
+
+<script>
+const preguntas = [
+  {
+    q: "En el primer diagrama analizado en el vídeo (una composición del médico y compositor uruguayo Infantosi), ¿por qué recomienda el autor que las negras capturen el peón blanco de c6 en lugar de avanzar con ...g3?",
+    opts: [
+      "Porque tras ...g3 las blancas ganan de inmediato capturando el peón negro con jaque.",
+      "Porque aunque ...g3 también logra las tablas, complica la partida innecesariamente frente a la captura directa que fuerza un ahogado sencillo.",
+      "Porque el avance ...g3 permite que el rey blanco entre en el cuadrado del peón y lo bloquee.",
+      "Porque tras ...g3 las negras pierden la oposición lateral y quedan en zugzwang."
+    ],
+    ans: 1,
+    exp: "El autor explica que con ...g3 las negras tampoco pierden (ambos bandos coronan y el final de damas es tablas), pero es complicarse la vida frente a la captura en c6, que conduce directamente al ahogado tras avanzar el peón a g6."
+  },
+  {
+    q: "En la variante alternativa ...g3 del estudio de Infantosi, después de que ambos bandos coronan sus peones y las blancas juegan Df8+, ¿qué recurso posicional emplean las blancas para obligar al rey negro a desplazarse a la columna «e»?",
+    opts: [
+      "El ataque doble sobre la dama y el peón de h7.",
+      "La clavada absoluta en la octava fila.",
+      "El bloqueo con el peón pasado en c7.",
+      "La oposición lateral."
+    ],
+    ans: 3,
+    exp: "Tras coronar ambos bandos y jugar Df8+, las blancas tienen tomada la oposición lateral, forzando al rey negro a moverse a la columna «e» y permitiendo capturar con jaque."
+  },
+  {
+    q: "En el estudio de Johan Berger analizado en el vídeo, el rey blanco se encuentra muy lejos del cuadrado del peón negro de a6. ¿Qué recurso táctico propone el autor combinar con la búsqueda del ahogado?",
+    opts: [
+      "El regate, para amenazar con coronar antes o forzar al rival a permitir una fortaleza de autoahogado.",
+      "La triangulación del rey blanco en el flanco de dama para ganar un tiempo.",
+      "El sacrificio de calidad para destruir la cadena de peones negros.",
+      "La enfilada por la gran diagonal desde la casilla h8."
+    ],
+    ans: 0,
+    exp: "Al no poder entrar en el cuadrado del peón negro, las blancas utilizan el regate (con 1.f4) para amenazar con coronar antes o construir una configuración de peones que permita el autoahogado."
+  },
+  {
+    q: "En el estudio de Johan Berger, tras la jugada inicial 1.f4 de las blancas, ¿qué ocurre si las negras intentan ganar la carrera avanzando inmediatamente su peón con 1...a5 en lugar de acercar su rey?",
+    opts: [
+      "Las negras coronan antes y dan jaque mate en pocas jugadas.",
+      "Las blancas coronan su peón en la gran diagonal controlando la casilla h8.",
+      "Las blancas realizan el regate, avanzan su peón por la columna «g» hasta coronar con jaque en g8 y ganan el final.",
+      "La partida termina en tablas inmediatas por repetición de jugadas."
+    ],
+    ans: 2,
+    exp: "Si las negras avanzan ...a5, las blancas completan el regate, impulsan el peón «g» (evitando que el rival controle h8 desde a1) y coronan en g8 con jaque, forzando al rey negro a c7 para ganar el final."
+  },
+  {
+    q: "En el mismo estudio de Johan Berger, una vez que las negras juegan correctamente acercando su rey hacia c7 para frenar la coronación blanca, ¿cómo logran las blancas salvar la partida?",
+    opts: [
+      "Capturando el peón negro mediante la maniobra de Réti.",
+      "Coronando un caballo en g8 para dar un doble al rey y al peón.",
+      "Avanzando su rey hasta c6 para apoyar la promoción del peón.",
+      "Construyendo una fortaleza en el flanco de rey con Rg3, Rh4 y g3 para provocar un autoahogado."
+    ],
+    ans: 3,
+    exp: "Cuando el rey negro frena la carrera de peones, las blancas aprovechan la estructura creada para encerrar su rey con Rg3, Rh4 y g3, quedando sin jugadas legales y sin jaque (autoahogado)."
+  },
+  {
+    q: "En el estudio propio compuesto por el presentador del vídeo (inspirado en el de Johan Berger), ¿cuál es la jugada clave con la que las blancas inician el camino de su rey hacia una fortaleza de autoahogado?",
+    opts: [
+      "Re1",
+      "Rf2",
+      "Rg1",
+      "Rd2"
+    ],
+    ans: 1,
+    exp: "Con peones de menos y lejos del peón pasado negro, las blancas juegan Rf2 para emprender la marcha (Rf2–Re3–Re4 y e3) hacia una posición encerrada donde quedarán ahogadas."
+  },
+  {
+    q: "En el primer estudio del compositor ucraniano Bron presentado en el vídeo, las blancas tienen ventaja decisiva, pero deben evitar ahogar al rey negro en b8. ¿A qué pieza deben promocionar su peón en lugar de pedir dama?",
+    opts: [
+      "A un alfil, para controlar la casilla a1 de coronación negra sin quitar las casillas de escape ortogonales al rey.",
+      "A una torre, para dominar toda la octava fila sin controlar la diagonal.",
+      "A un caballo, para dar jaque inmediato y capturar el peón negro.",
+      "A una dama, pero en una columna distinta a la gran diagonal."
+    ],
+    ans: 0,
+    exp: "Si las blancas coronan dama y capturan la nueva dama negra en a1, el rey negro queda ahogado en b8. Al subpromocionar a alfil, controlan la gran diagonal sin inmovilizar por completo al rey rival."
+  },
+  {
+    q: "En el segundo estudio de Bron analizado en el vídeo (con el peón blanco en a6 y el negro en h2), ¿por qué fracasa coronar dama en a8 tras 1.a7 h2 2.a8=D h1=D 3.Dc6+?",
+    opts: [
+      "Porque las negras responden con jaque continuo en la primera fila.",
+      "Porque las negras clavan la dama blanca con su propio rey.",
+      "Porque tras 3...Rxg3 el rey negro captura el peón y queda en posición de ahogado.",
+      "Porque la dama negra de h1 captura directamente a la dama blanca de a8."
+    ],
+    ans: 2,
+    exp: "Si las blancas piden dama y dan jaque en c6, el rey negro captura en g3 (Rxg3) y queda completamente ahogado por la acción de la dama blanca."
+  },
+  {
+    q: "En ese mismo segundo estudio de Bron, ¿qué recurso táctico aplica el alfil recién coronado en a8 cuando las negras coronan dama en h1?",
+    opts: [
+      "Una enfilada sobre el rey negro y la dama de h1, capturando la dama sin ahogar al rey.",
+      "Un sacrificio en g2 para abrir paso al rey blanco.",
+      "Una clavada sobre el peón negro de g3.",
+      "Un bloqueo diagonal en la casilla d5."
+    ],
+    ans: 0,
+    exp: "Al subpromocionar a alfil en a8, las blancas realizan una enfilada sobre el rey negro y la nueva dama en h1; tras capturar en h1, el alfil no ahoga al rey rival y las blancas ganan."
+  },
+  {
+    q: "En el estudio final de Kasparián, ¿qué maniobra clásica recuerda el movimiento inicial Rd7 del rey blanco, que amenaza tanto entrar en el cuadrado del peón negro como buscar refugio?",
+    opts: [
+      "La oposición distante de Lucena.",
+      "El puente de Philidor.",
+      "La regla del cuadrado errante de Lolli.",
+      "La maniobra de Réti."
+    ],
+    ans: 3,
+    exp: "El movimiento Rd7 imita el espíritu de la maniobra de Réti: si las negras juegan ...Rb8, el rey blanco entra en el cuadrado del peón negro con Re6; si las negras avanzan, el rey blanco busca encerrarse."
+  },
+  {
+    q: "En el estudio de Kasparián, después de que el rey blanco se encierra en su refugio del flanco de dama, ¿por qué la dama negra no logra dar jaque mate y la partida acaba en tablas?",
+    opts: [
+      "Porque el peón blanco de b4 bloquea la columna de la dama negra.",
+      "Porque la dama negra queda clavada por un alfil blanco oculto.",
+      "Porque el propio rey negro situado en a8 estorba a su dama en la casilla clave de mate, dejando al rey blanco ahogado.",
+      "Porque se alcanza el límite reglamentario de cincuenta jugadas sin captura."
+    ],
+    ans: 2,
+    exp: "Como destaca el autor, el propio rey negro en a8 obstruye la casilla desde la que su dama daría jaque mate, produciendo el autoahogado del rey blanco."
+  },
+  {
+    q: "Según explica el presentador a lo largo del vídeo al comparar los estudios de Johan Berger con los de Bron, ¿qué doble utilidad práctica tiene dominar el tema del rey ahogado en los finales?",
+    opts: [
+      "Sirve únicamente para ganar partidas en las que tenemos ventaja de dos o más peones.",
+      "Permite tanto salvar posiciones aparentemente perdidas buscando el autoahogado como evitar que el rival consiga tablas ahogándose cuando tenemos la partida ganada.",
+      "Sirve exclusivamente para forzar la repetición de jugadas en finales de torres.",
+      "Permite reclamar tablas automáticamente siempre que un bando se quede solo con el rey."
+    ],
+    ans: 1,
+    exp: "Conocer los patrones del rey ahogado es esencial en ambos sentidos: para entablar posiciones inferiores mediante el autoahogado y para evitar ahogar al adversario cuando tenemos ventaja ganadora."
+  }
+];
+
+let respondidas = 0;
+let aciertos = 0;
+let fallos = 0;
+
+function renderQuiz() {
+  const container = document.getElementById("quiz-container");
+  container.innerHTML = "";
+  const letras = ["A", "B", "C", "D"];
+
+  preguntas.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+
+    const title = document.createElement("p");
+    title.className = "q-title";
+    title.innerHTML = `<span class="q-num">${idx + 1}</span>${item.q}`;
+    card.appendChild(title);
+
+    const optsDiv = document.createElement("div");
+    optsDiv.className = "options";
+
+    item.opts.forEach((optText, oIdx) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.id = `opt-${idx}-${oIdx}`;
+      btn.innerHTML = `<span class="opt-letter">${letras[oIdx]})</span><span>${optText}</span>`;
+      btn.onclick = () => responder(idx, oIdx);
+      optsDiv.appendChild(btn);
+    });
+
+    card.appendChild(optsDiv);
+
+    const fb = document.createElement("div");
+    fb.className = "feedback";
+    fb.id = "fb-" + idx;
+    card.appendChild(fb);
+
+    container.appendChild(card);
+  });
+}
+
+function responder(qIdx, selectedIdx) {
+  const item = preguntas[qIdx];
+
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`opt-${qIdx}-${i}`).disabled = true;
+  }
+
+  const chosenBtn = document.getElementById(`opt-${qIdx}-${selectedIdx}`);
+  const correctBtn = document.getElementById(`opt-${qIdx}-${item.ans}`);
+  const fb = document.getElementById("fb-" + qIdx);
+  respondidas++;
+
+  if (selectedIdx === item.ans) {
+    aciertos++;
+    chosenBtn.classList.add("correct");
+    fb.className = "feedback fb-ok show";
+    fb.innerHTML = `<strong>¡Correcto!</strong> ${item.exp}`;
+  } else {
+    fallos++;
+    chosenBtn.classList.add("wrong");
+    correctBtn.classList.add("correct");
+    fb.className = "feedback fb-err show";
+    fb.innerHTML = `<strong>Incorrecto.</strong> ${item.exp}`;
+  }
+
+  actualizarMarcador();
+}
+
+function actualizarMarcador() {
+  document.getElementById("st-ans").textContent = respondidas;
+  document.getElementById("st-ok").textContent = aciertos;
+  document.getElementById("st-err").textContent = fallos;
+  document.getElementById("progress-fill").style.width = `${(respondidas / 12) * 100}%`;
+
+  if (respondidas === 12) {
+    mostrarFinal();
+  }
+}
+
+function mostrarFinal() {
+  const panel = document.getElementById("final-panel");
+  const scoreEl = document.getElementById("final-score");
+  const pctEl = document.getElementById("final-pct");
+  const msgEl = document.getElementById("final-msg");
+
+  const pct = Math.round((aciertos / 12) * 100);
+  scoreEl.textContent = `${aciertos} / 12`;
+  pctEl.textContent = `${pct} % de aciertos`;
+
+  let mensaje = "";
+  if (aciertos < 6) {
+    mensaje = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+  } else if (aciertos <= 7) {
+    mensaje = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+  } else if (aciertos <= 11) {
+    mensaje = "¡Bastante bien! Tienes un buen dominio de la lección.";
+  } else {
+    mensaje = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+  }
+
+  msgEl.textContent = mensaje;
+  panel.classList.add("show");
+  panel.scrollIntoView({ behavior: "smooth" });
+}
+
+function reiniciarQuiz() {
+  respondidas = 0;
+  aciertos = 0;
+  fallos = 0;
+  document.getElementById("final-panel").classList.remove("show");
+  actualizarMarcador();
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
