@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario: El Peón Alejado 1 - MARdeAJEDREZ</title>
+  <style>
+    :root {
+      --primary: #1a237e;
+      --primary-light: #3949ab;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --green: #2e7d32;
+      --green-bg: #e8f5e9;
+      --orange: #e65100;
+      --orange-bg: #fff3e0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 14px 50px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #ffffff;
+      padding: 24px 22px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(26, 35, 126, 0.16);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .status-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: #eef2ff;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #43a047);
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #111827;
+    }
+
+    .question-num {
+      color: var(--primary);
+      margin-right: 6px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: #f9fafb;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary-light);
+      background: #eef2ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #1f2937;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-btn.correct {
+      background-color: var(--green-bg);
+      border-color: var(--green);
+      color: #1b5e20;
+      font-weight: 600;
+    }
+
+    .option-btn.correct .option-letter {
+      background-color: var(--green);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--orange-bg);
+      border-color: var(--orange);
+      color: #bf360c;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong .option-letter {
+      background-color: var(--orange);
+      color: #ffffff;
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background-color: #f8fafc;
+      border-left: 4px solid var(--green);
+      font-size: 0.92rem;
+      color: #334155;
+    }
+
+    .explanation.visible {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .btn-reset {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      background: var(--primary-light);
+    }
+
+    .final-panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 26px 22px;
+      margin-top: 24px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(26, 35, 126, 0.12);
+    }
+
+    .final-panel.visible {
+      display: block;
+    }
+
+    .final-score {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .final-percent {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .final-message {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #111827;
+      background: #f1f5f9;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Cuestionario: El Peón Alejado 1</h1>
+      <p>Canal MARdeAJEDREZ · Comprueba lo aprendido sobre finales de peones</p>
+    </header>
+
+    <div class="status-bar">
+      <div class="status-top">
+        <span id="progress-text">Respondidas: 0 / 12</span>
+        <span class="badge" id="score-text">Aciertos: 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div class="final-panel" id="final-panel">
+      <div class="final-score" id="final-score">0 / 12</div>
+      <div class="final-percent" id="final-percent">0 % de aciertos</div>
+      <div class="final-message" id="final-message"></div>
+      <button class="btn-reset" onclick="resetQuiz()">Reiniciar cuestionario</button>
+    </div>
+
+    <div class="controls" id="bottom-controls">
+      <button class="btn-reset" onclick="resetQuiz()">Reiniciar cuestionario</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "¿Cuál es la función estratégica principal de un peón alejado en un final de peones?",
+        options: [
+          "Bloquear simultáneamente el avance de dos peones enemigos en el mismo flanco.",
+          "Obligar al rey rival a perder tiempos desplazándose hacia él mientras el propio rey captura los peones del otro sector.",
+          "Mantener al propio rey en la primera fila para defender la entrada de las torres contrarias.",
+          "Forzar siempre unas tablas por repetición de jugadas cuando se tiene desventaja de material."
+        ],
+        correct: 1,
+        explanation: "El peón alejado actúa como un señuelo: desvía al rey contrario hacia un extremo del tablero para que nuestro rey tenga vía libre para capturar los peones del sector opuesto."
+      },
+      {
+        q: "Según lo explicado en el vídeo, ¿en qué fase de la partida empiezan a preparar los jugadores fuertes el recurso del peón alejado?",
+        options: [
+          "Únicamente cuando solo quedan los dos reyes y un peón por bando sobre el tablero.",
+          "Exclusivamente cuando disponen de menos de un minuto en el reloj de torneo.",
+          "Solo después de haber coronado al menos una dama en el flanco de rey.",
+          "Desde el medio juego e incluso desde la apertura, al trabajar las estructuras de peones antes de simplificar piezas."
+        ],
+        correct: 3,
+        explanation: "Los grandes jugadores planifican la estructura de peones desde la apertura y el medio juego para que, al simplificar piezas, el final resultante les deje un peón alejado ganador."
+      },
+      {
+        q: "En el estudio introductorio, tras capturar el peón contrario, ¿cuáles son las «casillas críticas» (o eficaces, según Rey Ardid) cuando el peón aún no ha cruzado la mitad del tablero?",
+        options: [
+          "Las tres casillas situadas dos filas por delante de donde se encuentra el peón.",
+          "Las dos casillas situadas inmediatamente a izquierda y derecha del peón.",
+          "Únicamente la casilla de coronación en la octava fila.",
+          "Las cuatro casillas centrales del tablero (d4, e4, d5 y e5)."
+        ],
+        correct: 0,
+        explanation: "Cuando un peón aún no ha superado la mitad del tablero, sus casillas críticas son las tres casillas que están dos filas por delante de él; ocupar una de ellas con el rey garantiza la victoria."
+      },
+      {
+        q: "¿En qué célebre torneo se disputó la partida entre Nimzowitsch y Tarrasch analizada en el vídeo?",
+        options: [
+          "Torneo de Candidatos de Zúrich de 1953.",
+          "Torneo Internacional de Londres de 1851.",
+          "Torneo de San Sebastián de 1911.",
+          "Match por el Campeonato Mundial de Reikiavik de 1972."
+        ],
+        correct: 2,
+        explanation: "La partida entre Nimzowitsch y Tarrasch se jugó en el Torneo de San Sebastián de 1911, competición que ganó el tercer campeón mundial, José Raúl Capablanca."
+      },
+      {
+        q: "En el final entre Nimzowitsch y Tarrasch, ¿qué recurso táctico complementario aprovecha Tarrasch tras avanzar su peón alejado a5?",
+        options: [
+          "El cuadrado errante, ganando un tiempo sutil mediante un jaque intermedio antes de que capturen su peón alejado.",
+          "Una clavada absoluta con su alfil de casillas blancas sobre el caballo de Nimzowitsch.",
+          "La promoción inmediata a caballo para dar un doble de rey y dama.",
+          "El enroque largo para acercar su torre rápidamente al flanco de dama."
+        ],
+        correct: 0,
+        explanation: "Tarrasch combina el peón alejado con el cuadrado errante: da un jaque intermedio que gana un tiempo decisivo y permite que su rey penetre hacia los peones blancos."
+      },
+      {
+        q: "En la partida Gheorghiu – Gligorić, ¿con qué jugada táctica consigue Gligorić crear un peón pasado y alejado en la columna h?",
+        options: [
+          "Sacrificando una torre en h2 para abrir la columna al rey.",
+          "Jugando a3 para bloquear simultáneamente los peones blancos de b2 y c2.",
+          "Avanzando el rey directamente a g4 sin mover ningún peón.",
+          "Jugando f4+ (jaque), lo que tras los cambios deja libre y alejado al peón de la columna h."
+        ],
+        correct: 3,
+        explanation: "Gligorić ejecuta la ruptura f4+ (jaque) para forzar los cambios y dejar pasado y alejado su peón de la columna h."
+      },
+      {
+        q: "¿Qué precaución técnica aplica Gligorić antes de lanzar definitivamente su peón alejado de la columna h contra Gheorghiu?",
+        options: [
+          "Retroceder su rey hasta la octava fila para evitar jaques perpetuos.",
+          "Inmovilizar y fijar primero los peones del otro flanco para evitar que el rival disponga de trucos o regates.",
+          "Cambiar su peón de h por el peón blanco de a2 para simplificar a reyes solos.",
+          "Colocar todos sus peones en casillas del mismo color para protegerlos mejor."
+        ],
+        correct: 1,
+        explanation: "Como medida de profilaxis, Gligorić fija primero los peones blancos agotando sus movimientos; así evita cualquier contrajuego o regate cuando el rey blanco se desplace hacia el peón alejado."
+      },
+      {
+        q: "En el análisis de la partida entre Mikhail Tal y Viktor Korchnoi, ¿qué concepto estratégico destacado por Nimzowitsch aplica Tal al capturar en f4?",
+        options: [
+          "El sacrificio posicional de calidad para abrir líneas.",
+          "La triangulación del rey en el centro del tablero.",
+          "La profilaxis, anticipándose para evitar que Korchnoi forme un cuadrado errante que complique la partida.",
+          "El bloqueo en casillas negras mediante una cadena cerrada de cuatro peones."
+        ],
+        correct: 2,
+        explanation: "Tal aplica la profilaxis (evitar los recursos tácticos del adversario) capturando en f4 para impedir que Korchnoi consiga un cuadrado errante en el flanco de rey."
+      },
+      {
+        q: "En el desenlace del final entre Mikhail Tal y Viktor Korchnoi, ¿qué recurso utiliza Tal para impedir que el rey negro escape y avance con su peón?",
+        options: [
+          "Un jaque continuo en la séptima fila hasta alcanzar las cincuenta jugadas.",
+          "La coronación de un alfil para controlar la diagonal larga a1-h8.",
+          "El cambio de damas en la casilla d6.",
+          "Una jugada de ahogada que encierra al rey negro y obliga a avanzar el peón hacia una posición perdedora."
+        ],
+        correct: 3,
+        explanation: "Tras capturar los peones del flanco de rey mientras el rey negro fue a por el peón de a7, Tal aplica una jugada de ahogada que inmoviliza al rey rival y asegura la victoria."
+      },
+      {
+        q: "En la partida William Lombardy – Bobby Fischer, ¿qué peón identifica Fischer desde el medio juego como su futuro peón alejado ganador?",
+        options: [
+          "El peón de a7.",
+          "El peón de e5.",
+          "El peón de f7.",
+          "El peón de d6."
+        ],
+        correct: 0,
+        explanation: "Fischer advierte que su peón de a7 será decisivo como peón alejado y por ello simplifica el alfil y las torres para entrar en un final de peones ganador."
+      },
+      {
+        q: "En la partida de Bobby Fischer contra William Lombardy, ¿qué hace Fischer justo después de simplificar las piezas y antes de lanzar su peón alejado?",
+        options: [
+          "Entrega el peón de a7 inmediatamente sin mover su rey del flanco de dama.",
+          "Propone tablas porque considera que el alfil de distinto color impide ganar.",
+          "Centraliza su rey al máximo, juega b6 para apoyar el avance a5 y fija los peones del flanco de rey.",
+          "Retrocede todos sus peones del flanco de rey a su casilla inicial."
+        ],
+        correct: 2,
+        explanation: "Fischer mejora primero su rey centralizándolo, prepara la carrera con b6 y fija los peones del flanco de rey antes de activar el peón alejado."
+      },
+      {
+        q: "¿Qué dato histórico menciona el presentador sobre William Lombardy, el rival de Bobby Fischer en la última partida del vídeo?",
+        options: [
+          "Que fue el entrenador principal de Mikhail Tal durante el Mundial de 1960.",
+          "Que era sacerdote y fue la única persona que Bobby Fischer llevó consigo al encuentro de Reikiavik de 1972.",
+          "Que fue el compositor inglés que creó el estudio introductorio cerca de Valencia.",
+          "Que derrotó a Capablanca en la última ronda del Torneo de San Sebastián de 1911."
+        ],
+        correct: 1,
+        explanation: "El presentador recuerda que William Lombardy, además de gran jugador y amigo de Fischer, era sacerdote y fue la única persona que acompañó a Fischer al match de Reikiavik en 1972."
+      }
+    ];
+
+    const letters = ["A", "B", "C", "D"];
+    let answeredCount = 0;
+    let correctCount = 0;
+
+    function renderQuiz() {
+      const container = document.getElementById("quiz-container");
+      container.innerHTML = "";
+
+      questions.forEach((item, qIndex) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `q-card-${qIndex}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.innerHTML = `<span class="question-num">${qIndex + 1}.</span>${item.q}`;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options-list";
+
+        item.options.forEach((optText, oIndex) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.type = "button";
+          btn.innerHTML = `<span class="option-letter">${letters[oIndex]}</span><span>${optText}</span>`;
+          btn.onclick = () => selectOption(qIndex, oIndex);
+          optionsDiv.appendChild(btn);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const expDiv = document.createElement("div");
+        expDiv.className = "explanation";
+        expDiv.id = `exp-${qIndex}`;
+        expDiv.textContent = item.explanation;
+        card.appendChild(expDiv);
+
+        container.appendChild(card);
+      });
+    }
+
+    function selectOption(qIndex, selectedIndex) {
+      const card = document.getElementById(`q-card-${qIndex}`);
+      const buttons = card.querySelectorAll(".option-btn");
+
+      if (buttons[0].disabled) return;
+
+      const correctIndex = questions[qIndex].correct;
+      answeredCount++;
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correctIndex) {
+          btn.classList.add("correct");
+        }
+      });
+
+      if (selectedIndex === correctIndex) {
+        correctCount++;
+      } else {
+        buttons[selectedIndex].classList.add("wrong");
+        const expDiv = document.getElementById(`exp-${qIndex}`);
+        expDiv.classList.add("visible");
+      }
+
+      updateStatus();
+
+      if (answeredCount === questions.length) {
+        showFinalPanel();
+      }
+    }
+
+    function updateStatus() {
+      const total = questions.length;
+      const pct = Math.round((answeredCount / total) * 100);
+      document.getElementById("progress-text").textContent = `Respondidas: ${answeredCount} / ${total}`;
+      document.getElementById("score-text").textContent = `Aciertos: ${correctCount}`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+    }
+
+    function showFinalPanel() {
+      const total = questions.length;
+      const percent = Math.round((correctCount / total) * 100);
+      let message = "";
+
+      if (correctCount < 6) {
+        message = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+      } else if (correctCount <= 7) {
+        message = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+      } else if (correctCount <= 11) {
+        message = "¡Bastante bien! Tienes un buen dominio de la lección.";
+      } else {
+        message = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+      }
+
+      document.getElementById("final-score").textContent = `${correctCount} / ${total}`;
+      document.getElementById("final-percent").textContent = `${percent} % de aciertos`;
+      document.getElementById("final-message").textContent = message;
+
+      const panel = document.getElementById("final-panel");
+      panel.classList.add("visible");
+      document.getElementById("bottom-controls").style.display = "none";
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function resetQuiz() {
+      answeredCount = 0;
+      correctCount = 0;
+      updateStatus();
+      document.getElementById("final-panel").classList.remove("visible");
+      document.getElementById("bottom-controls").style.display = "flex";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
