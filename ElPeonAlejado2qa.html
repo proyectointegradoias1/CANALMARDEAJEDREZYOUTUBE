@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuestionario: El Peón Alejado 2 - MARdeAJEDREZ</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --navy-dark: #122440;
+      --gold: #d4af37;
+      --gold-light: #f9f3db;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6676;
+      --border: #dce2ec;
+      --green: #2e7d32;
+      --green-bg: #e8f5e9;
+      --orange: #e65100;
+      --orange-bg: #fff3e0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 24px 22px;
+      margin-bottom: 18px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 6px 18px rgba(27, 54, 93, 0.16);
+    }
+
+    .channel-badge {
+      display: inline-block;
+      background-color: rgba(212, 175, 55, 0.18);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: #dbe4f0;
+      font-size: 0.95rem;
+    }
+
+    .status-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--navy);
+    }
+
+    .score-pill {
+      background: var(--gold-light);
+      color: var(--navy-dark);
+      border: 1px solid var(--gold);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e5e9f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--navy), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .q-num {
+      flex-shrink: 0;
+      background: var(--navy);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.9rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q-text {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      padding-top: 3px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #f9fbfd;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: #eef3fa;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      font-weight: 800;
+      color: var(--navy);
+      background: #e6ecf5;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+    }
+
+    .option-btn.correct {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .option-btn.correct .opt-letter {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong .opt-letter {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      border-left: 4px solid var(--navy);
+      background: #f1f5fb;
+      color: #1e293b;
+    }
+
+    .explanation.visible {
+      display: block;
+    }
+
+    .explanation.ok {
+      background: var(--green-bg);
+      border-left-color: var(--green);
+    }
+
+    .explanation.fail {
+      background: var(--orange-bg);
+      border-left-color: var(--orange);
+    }
+
+    .final-panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 26px 22px;
+      margin-top: 24px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(27, 54, 93, 0.12);
+    }
+
+    .final-panel.visible {
+      display: block;
+    }
+
+    .final-panel h2 {
+      color: var(--navy);
+      font-size: 1.45rem;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: #f6f8fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .final-message {
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      color: var(--navy-dark);
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 18px;
+    }
+
+    .restart-btn {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 3px solid var(--gold);
+      transition: background 0.2s ease;
+    }
+
+    .restart-btn:hover {
+      background: var(--navy-dark);
+    }
+
+    @media (max-width: 560px) {
+      header h1 {
+        font-size: 1.3rem;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="channel-badge">MARdeAJEDREZ · Finales de Peones</div>
+      <h1>Cuestionario: El Peón Alejado (2.ª Parte)</h1>
+      <p>Pon a prueba lo aprendido en la lección sobre distracción del rey, creación del peón alejado y combinación con otros temas de finales.</p>
+    </header>
+
+    <div class="status-bar">
+      <div class="status-top">
+        <span id="progress-text">Respondidas: 0 de 12</span>
+        <span class="score-pill" id="score-text">Aciertos: 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <main id="quiz-container"></main>
+
+    <section class="final-panel" id="final-panel">
+      <h2>Resultado Final de la Lección</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="final-hits">0/12</div>
+          <div class="stat-label">Aciertos</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="final-percent">0 %</div>
+          <div class="stat-label">Porcentaje</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="final-grade">0.0</div>
+          <div class="stat-label">Nota sobre 10</div>
+        </div>
+      </div>
+      <div class="final-message" id="final-message"></div>
+      <button class="restart-btn" id="restart-btn" type="button">Reiniciar Cuestionario</button>
+    </section>
+  </div>
+
+  <script>
+    // Distribución exacta del 25 % por letra:
+    // A (0): preguntas 1, 5, 9  (3 respuestas)
+    // B (1): preguntas 2, 6, 10 (3 respuestas)
+    // C (2): preguntas 3, 7, 11 (3 respuestas)
+    // D (3): preguntas 4, 8, 12 (3 respuestas)
+    const questions = [
+      {
+        q: "¿Cuál es la idea estratégica fundamental del tema del peón alejado explicada al comienzo de la lección?",
+        options: [
+          "Atraer y distraer al rey rival hacia un flanco para penetrar con el rey propio en el otro flanco y capturar sus peones.",
+          "Llevar ambos reyes frente a frente en el centro para forzar la oposición directa y coronar en el mismo flanco.",
+          "Mantener el peón alejado inmóvil en su casilla de origen sin avanzarlo nunca para no debilitar la estructura.",
+          "Cambiar todos los peones del flanco opuesto para quedarse únicamente con un peón de torre contra el rey enemigo."
+        ],
+        answer: 0,
+        explanation: "La esencia del peón alejado consiste en obligar al rey contrario a desplazarse a capturarlo en un flanco, dejando desprotegidos los peones del otro flanco."
+      },
+      {
+        q: "En la primera partida analizada (Liberzon frente a Savon), ¿qué partida clásica se menciona como antecedente directo de la maniobra de Savon con el peón de torre?",
+        options: [
+          "Capablanca contra Tartakower en Nueva York 1924.",
+          "Tarrasch contra Nimzowitsch en el torneo de San Sebastián de 1911.",
+          "Alekhine contra Euwe en el Mundial de 1935.",
+          "Rubinstein contra Lasker en San Petersburgo 1909."
+        ],
+        answer: 1,
+        explanation: "En el vídeo se compara la maniobra de avance del peón 'a' de Savon con la célebre partida jugada entre Tarrasch y Nimzowitsch en San Sebastián 1911."
+      },
+      {
+        q: "Según la reflexión teórica citada en el análisis de Liberzon contra Savon, ¿por qué son decisivos los cambios previos de piezas antes de entrar en el final de peones?",
+        options: [
+          "Porque siempre conviene cambiar todas las piezas en cuanto surge la primera oportunidad, sin importar la estructura.",
+          "Porque el jugador que tiene el peón alejado debe evitar cualquier cambio para conservar las torres en el tablero.",
+          "Porque cuando el cambio nos conviene y nos toca mover, podemos cambiar para lograr una estructura favorable, y si no interesa, evitarlo.",
+          "Porque las reglas de los finales obligan a liquidar las piezas menores antes de avanzar un peón pasado."
+        ],
+        answer: 2,
+        explanation: "Como señala la cita maestra recordada en la clase, el cambio es una decisión clave: se ejecuta cuando nos toca mover y nos deja una estructura ganadora en el final."
+      },
+      {
+        q: "En la partida entre Bobby Fischer y Bent Larsen, ¿cómo resuelve Fischer el final tras atraer al rey de Larsen hacia el peón alejado de la columna 'a'?",
+        options: [
+          "Retrocede con su rey hasta la primera fila para defender su propio flanco de rey.",
+          "Ofrece tablas al comprobar que ambos bandos tienen exactamente el mismo número de peones.",
+          "Sacrifica todos sus peones del flanco de rey para ahogar al monarca de Larsen.",
+          "Penetra con su rey hacia f6 mientras el rey negro debe capturar en a6, capturando después todos los peones rivales."
+        ],
+        answer: 3,
+        explanation: "Aunque ambos tienen el mismo número de peones, el peón alejado de Fischer es de mucha mayor calidad: obliga al rey de Larsen a ir a por a6 mientras el rey blanco entra por f6."
+      },
+      {
+        q: "¿Qué obra de Bobby Fischer se recomienda expresamente en el vídeo al presentar su partida contra Bent Larsen?",
+        options: [
+          "Mis 60 memorables partidas (o Mis 60 mejores partidas).",
+          "Mi sistema.",
+          "Fundamentos del ajedrez.",
+          "El arte del sacrificio en ajedrez."
+        ],
+        answer: 0,
+        explanation: "Al presentar a Bobby Fischer, se recomienda su célebre libro 'Mis 60 memorables partidas', junto con las obras de Bent Larsen."
+      },
+      {
+        q: "En el estudio compuesto por Mijaíl Botvínnik, ¿por qué juega el blanco la sutil jugada Rh3 en lugar de Rg3?",
+        options: [
+          "Para bloquear directamente el avance del peón negro situándose delante de él en la columna 'f'.",
+          "Para mantenerse cerca del peón negro de f5 y, al mismo tiempo, evitar que el rey negro aplique el recurso del tobogán dando jaque al coronar.",
+          "Para permitir que el peón negro corone primero con jaque y forzar un final de damas.",
+          "Para encerrar a su propio rey en la esquina y buscar un recurso de ahogado."
+        ],
+        answer: 1,
+        explanation: "Desde h3, el rey blanco sigue dentro del radio de acción para frenar al peón 'f' negro y evita el jaque del tobogán tras Rg3 y la oposición."
+      },
+      {
+        q: "¿Qué recurso táctico evita Botvínnik con esa maniobra de rey en su estudio de finales?",
+        options: [
+          "La clavada en la gran diagonal.",
+          "La promoción menor a caballo con doble.",
+          "El recurso del tobogán acompañado de jaque intermedio al coronar.",
+          "El mate del pasillo con peón."
+        ],
+        answer: 2,
+        explanation: "Si el blanco jugase Rg3, el negro entraría en oposición con el recurso del tobogán, logrando coronar con jaque o igualar la carrera de peones."
+      },
+      {
+        q: "En la partida entre Borivokov y Krivoshey, ¿qué tema táctico de finales combina el blanco para fabricar su peón alejado?",
+        options: [
+          "El sacrificio de dama en la octava fila.",
+          "La red de mate con dos alfiles.",
+          "El zugzwang mutuo de torres.",
+          "El tema del regate (avance b4 seguido de c5 tras la captura) para abrir paso al peón de torre."
+        ],
+        answer: 3,
+        explanation: "Las blancas no tienen inicialmente un peón pasado, pero lo fabrican aplicando el tema del regate (b4 y luego c5) hasta quedarse incluso con dos peones alejados."
+      },
+      {
+        q: "En el último estudio analizado en el vídeo, ¿por qué sería un error jugar directamente b4 sin preparar antes la posición?",
+        options: [
+          "Porque las negras también crearían su propio peón alejado y complicarían el final hasta ganarlo.",
+          "Porque el peón de b4 quedaría clavado por el rey negro en la columna 'b'.",
+          "Porque el reglamento impide avanzar el peón de caballo antes que el peón de torre.",
+          "Porque permitiría al rey negro capturar en d5 con jaque descubierto."
+        ],
+        answer: 0,
+        explanation: "Jugar b4 de inmediato permite al negro generar contrajuego y su propio peón alejado, arruinando la ventaja blanca."
+      },
+      {
+        q: "¿Qué jugada preparatoria realiza el blanco en ese último estudio antes de avanzar b4 para fijar y frenar los peones negros?",
+        options: [
+          "Avanza el rey a a1 para alejarse de los peones.",
+          "Juega g5 para fijar los peones rivales y poder capturar al paso si el negro intenta avanzar.",
+          "Retrocede con su peón a g2 para defender la segunda fila.",
+          "Entrega el peón en h6 para abrir la columna de torre."
+        ],
+        answer: 1,
+        explanation: "Con g5 se fijan los peones negros del flanco de rey; si el negro juega f5, el blanco responde capturando al paso para neutralizar el peón pasado."
+      },
+      {
+        q: "En la fase final de ese último estudio, ¿con qué otro concepto de finales de peones se relaciona la maniobra del rey para controlar dos peones rivales?",
+        options: [
+          "La posición de Philidor con torre pasiva.",
+          "El puente de Lucena.",
+          "El cuadrado errante (y triángulo errante) junto con la regla de un peón que inmoviliza a tres.",
+          "La batería de Alekhine."
+        ],
+        answer: 2,
+        explanation: "En el vídeo se destaca cómo el rey controla ambos peones dentro del cuadrado errante (triángulo errante) y se recuerda la regla de un peón que frena a tres."
+      },
+      {
+        q: "¿Qué obra de Aron Nimzowitsch se cita al final del vídeo a propósito de la anécdota del caminante y la regla de un peón que inmoviliza a tres?",
+        options: [
+          "La práctica de mi sistema.",
+          "El bloqueo.",
+          "Manual de ajedrez.",
+          "Mi sistema."
+        ],
+        answer: 3,
+        explanation: "Se recuerda la conocida anécdota de Nimzowitsch en 'Mi sistema' sobre el caminante ante las tres veredas para ilustrar cómo un solo peón detiene a tres."
+      }
+    ];
+
+    const letters = ["A", "B", "C", "D"];
+    let answeredCount = 0;
+    let score = 0;
+
+    const quizContainer = document.getElementById("quiz-container");
+    const progressText = document.getElementById("progress-text");
+    const scoreText = document.getElementById("score-text");
+    const progressFill = document.getElementById("progress-fill");
+    const finalPanel = document.getElementById("final-panel");
+    const finalHits = document.getElementById("final-hits");
+    const finalPercent = document.getElementById("final-percent");
+    const finalGrade = document.getElementById("final-grade");
+    const finalMessage = document.getElementById("final-message");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function renderQuiz() {
+      answeredCount = 0;
+      score = 0;
+      quizContainer.innerHTML = "";
+      finalPanel.classList.remove("visible");
+      updateStatus();
+
+      questions.forEach((item, qIndex) => {
+        const card = document.createElement("article");
+        card.className = "question-card";
+
+        const header = document.createElement("div");
+        header.className = "question-header";
+
+        const num = document.createElement("span");
+        num.className = "q-num";
+        num.textContent = qIndex + 1;
+
+        const title = document.createElement("div");
+        title.className = "q-text";
+        title.textContent = item.q;
+
+        header.appendChild(num);
+        header.appendChild(title);
+        card.appendChild(header);
+
+        const optionsWrap = document.createElement("div");
+        optionsWrap.className = "options";
+
+        const expBox = document.createElement("div");
+        expBox.className = "explanation";
+        expBox.textContent = item.explanation;
+
+        item.options.forEach((optText, optIndex) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+
+          const badge = document.createElement("span");
+          badge.className = "opt-letter";
+          badge.textContent = letters[optIndex];
+
+          const spanText = document.createElement("span");
+          spanText.textContent = optText;
+
+          btn.appendChild(badge);
+          btn.appendChild(spanText);
+
+          btn.addEventListener("click", () => {
+            const allBtns = optionsWrap.querySelectorAll(".option-btn");
+            allBtns.forEach(b => (b.disabled = true));
+
+            answeredCount++;
+            if (optIndex === item.answer) {
+              score++;
+              btn.classList.add("correct");
+              expBox.classList.add("visible", "ok");
+            } else {
+              btn.classList.add("wrong");
+              allBtns[item.answer].classList.add("correct");
+              expBox.classList.add("visible", "fail");
+            }
+
+            updateStatus();
+
+            if (answeredCount === questions.length) {
+              showFinalResult();
+            }
+          });
+
+          optionsWrap.appendChild(btn);
+        });
+
+        card.appendChild(optionsWrap);
+        card.appendChild(expBox);
+        quizContainer.appendChild(card);
+      });
+    }
+
+    function updateStatus() {
+      progressText.textContent = `Respondidas: ${answeredCount} de ${questions.length}`;
+      scoreText.textContent = `Aciertos: ${score}`;
+      const pct = Math.round((answeredCount / questions.length) * 100);
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function showFinalResult() {
+      const pct = Math.round((score / questions.length) * 100);
+      const grade = ((score / questions.length) * 10).toFixed(1);
+
+      finalHits.textContent = `${score}/${questions.length}`;
+      finalPercent.textContent = `${pct} %`;
+      finalGrade.textContent = grade;
+
+      let msg = "";
+      if (score < 6) {
+        msg = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+      } else if (score <= 7) {
+        msg = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+      } else if (score <= 11) {
+        msg = "¡Bastante bien! Tienes un buen dominio de la lección.";
+      } else {
+        msg = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+      }
+
+      finalMessage.textContent = msg;
+      finalPanel.classList.add("visible");
+      finalPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    restartBtn.addEventListener("click", () => {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>
