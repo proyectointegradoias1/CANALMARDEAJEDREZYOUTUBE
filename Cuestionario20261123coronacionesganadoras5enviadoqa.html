@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coronaciones Ganadoras (V) - Estudios de Grigoriev | MARdeAJEDREZ</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --text-main: #263238;
+      --text-muted: #546e7a;
+      --primary: #1e3a5f;
+      --primary-light: #2c5282;
+      --correct: #2e7d32;
+      --incorrect: #e65100;
+      --border-color: #cfd8dc;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* Barra de progreso fija/adherida */
+    .progress-container {
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 24px;
+    }
+
+    .progress-bar-bg {
+      background: #eceff1;
+      border-radius: 8px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-fill {
+      background: var(--primary-light);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Tarjetas de preguntas */
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .question-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-light);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-main);
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #fafafa;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #f0f4f8;
+      border-color: var(--primary-light);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn .opt-letter {
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 24px;
+    }
+
+    /* Clases de corrección */
+    .option-btn.btn-correct {
+      background-color: #e8f5e9 !important;
+      border-color: var(--correct) !important;
+      color: var(--correct) !important;
+      font-weight: 600;
+    }
+
+    .option-btn.btn-incorrect {
+      background-color: #fbe9e7 !important;
+      border-color: var(--incorrect) !important;
+      color: var(--incorrect) !important;
+      font-weight: 600;
+    }
+
+    .explanation {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #fff8e1;
+      border-left: 4px solid #ffb300;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: #5d4037;
+      display: none;
+    }
+
+    /* Panel de resultados final */
+    #final-panel {
+      display: none;
+      background: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+
+    .score-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .score-digits {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary-light);
+      margin: 10px 0;
+    }
+
+    .score-feedback {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 18px;
+      line-height: 1.4;
+      padding: 0 10px;
+    }
+
+    .btn-reset {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: var(--primary-light);
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 0 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px 8px;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      .question-card {
+        padding: 16px;
+      }
+      .option-btn {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <span class="badge">MARdeAJEDREZ</span>
+      <h1>Coronaciones Ganadoras (V)</h1>
+      <p class="subtitle">Tres obras maestras de Nikolai Grigoriev</p>
+    </header>
+
+    <div class="progress-container">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-stats">
+        <span>Respondidas: <span id="answered-count">0</span> / 12</span>
+        <span>Aciertos: <span id="score-count">0</span></span>
+      </div>
+    </div>
+
+    <!-- Contenedor del Cuestionario -->
+    <div id="quiz-container"></div>
+
+    <!-- Panel Final -->
+    <div id="final-panel">
+      <div class="score-title">Evaluación Final</div>
+      <div class="score-digits" id="final-score">0 / 12</div>
+      <div id="final-percentage" style="font-size: 1rem; font-weight: 600; color: var(--text-muted); margin-bottom: 12px;">0%</div>
+      <p class="score-feedback" id="final-feedback"></p>
+      <button class="btn-reset" onclick="resetQuiz()">Reiniciar cuestionario</button>
+    </div>
+
+    <footer>
+      MARdeAJEDREZ
+    </footer>
+  </div>
+
+  <script>
+    const questionsData = [
+      {
+        question: "¿A qué histórico compositor soviético, apodado por muchos ajedrecistas «el rey de los finales de peones», están dedicados los tres estudios del vídeo?",
+        options: [
+          { letter: "A", text: "Richard Réti" },
+          { letter: "B", text: "Nikolai Grigoriev" },
+          { letter: "C", text: "Leonid Kubbel" },
+          { letter: "D", text: "Alexey Troitzky" }
+        ],
+        correct: "B",
+        explanation: "El vídeo analiza tres magníficos estudios de Nikolai Grigoriev, compositor soviético de la primera mitad del siglo XX, reconocido unánimemente como el rey de los finales de peones."
+      },
+      {
+        question: "En el primer estudio, tras el intento del rey negro de bordear los peones desde d6, ¿qué recurso técnico emplean las blancas para impedirle acceder a la casilla c7?",
+        options: [
+          { letter: "A", text: "La regla del cuadrado" },
+          { letter: "B", text: "El zugzwang mutuo" },
+          { letter: "C", text: "La triangulación" },
+          { letter: "D", text: "La oposición de reyes" }
+        ],
+        correct: "D",
+        explanation: "Avanzar apresuradamente el peón a a6 perdería por completo la ventaja tras ...Rc7; por eso las blancas toman la oposición impidiendo que el monarca negro pise c7."
+      },
+      {
+        question: "En el desenlace del primer estudio, ¿cuál es el detalle decisivo que desequilibra la carrera cuando ambos peones parecen llegar a la vez?",
+        options: [
+          { letter: "A", text: "La dama blanca corona dando jaque, lo que permite frenar y capturar al peón negro" },
+          { letter: "B", text: "El peón negro corona en casilla blanca y queda clavado en la columna" },
+          { letter: "C", text: "La dama blanca da jaque mate directamente en la octava fila" },
+          { letter: "D", text: "El rey blanco logra coronar también un segundo peón en la misma jugada" }
+        ],
+        correct: "A",
+        explanation: "Grigoriev sitúa magistralmente el rey negro en una casilla donde la coronación blanca entra con jaque, ganando el tiempo crucial para detener el peón enemigo y capturarlo."
+      },
+      {
+        question: "En el segundo estudio, ¿en qué consiste la figura táctica que el vídeo define como «mate de damas»?",
+        options: [
+          { letter: "A", text: "En un cambio forzado de damas en el centro para ganar por oposición" },
+          { letter: "B", text: "En un jaque perpetuo de dama frente al rey rival en el borde del tablero" },
+          { letter: "C", text: "En que una dama ataca activamente mientras la dama rival estorba y encierra a su propio rey" },
+          { letter: "D", text: "En una horquilla de dama que captura la dama rival sin defensa posible" }
+        ],
+        correct: "C",
+        explanation: "El presentador lo llama «mate de damas» porque una dama es sumamente activa para dar mate, mientras que la recién coronada dama contraria, curiosamente, estorba las casillas de escape de su propio rey."
+      },
+      {
+        question: "En el segundo estudio, ¿qué principio general destaca el presentador respecto a la carrera de peones antes del mate?",
+        options: [
+          { letter: "A", text: "Subpromocionar siempre a torre para evitar figuras accidentales de ahogado" },
+          { letter: "B", text: "Coronar antes para explotar de inmediato la enorme potencia y los jaques de la dama" },
+          { letter: "C", text: "Permitir que el rival corone primero para clavar su pieza en la banda" },
+          { letter: "D", text: "Entregar los dos peones centrales para desviar al monarca enemigo" }
+        ],
+        correct: "B",
+        explanation: "Coronar antes otorga una ventaja determinante en finales de peones porque permite tomar la iniciativa aprovechando el poder ofensivo de la dama."
+      },
+      {
+        question: "En el segundo estudio, si tras el primer jaque de dama el rey negro opta por retirarse a b1, ¿por qué pierden irremediablemente las negras?",
+        options: [
+          { letter: "A", text: "Porque las blancas generan amenazas simultáneas de mate que la dama negra no puede evitar" },
+          { letter: "B", text: "Porque el rey negro queda en posición de ahogado automático" },
+          { letter: "C", text: "Porque la dama blanca gana la dama negra con un jaque a la descubierta" },
+          { letter: "D", text: "Porque las blancas fuerzan unas tablas por repetición" }
+        ],
+        correct: "A",
+        explanation: "Tras Rb1, las blancas crean amenazas directas de mate en varias casillas y la dama negra, pese a disponer de muchas casillas de movimiento, es incapaz de frenarlas todas."
+      },
+      {
+        question: "En el tercer estudio, ¿cuál es el plan defensivo que buscan las negras con el avance de sus peones del flanco de dama?",
+        options: [
+          { letter: "A", text: "Generar una red de jaque perpetuo con peones pasados" },
+          { letter: "B", text: "Coronar dos damas antes de que el blanco alcance la séptima fila" },
+          { letter: "C", text: "Activar a su rey hacia el centro para apoyar la coronación" },
+          { letter: "D", text: "Construir una fortaleza inexpugnable basada en el autoencierro y el ahogado" }
+        ],
+        correct: "D",
+        explanation: "Las negras intentan encerrar a su propio rey para que, si el blanco corona dama o torre, la posición quede en ahogado y se produzcan tablas inmediatas."
+      },
+      {
+        question: "En el tercer estudio, tras la jugada negra ...b3, ¿qué pieza están obligadas a coronar las blancas para aspirar a la victoria?",
+        options: [
+          { letter: "A", text: "Una dama" },
+          { letter: "B", text: "Una torre" },
+          { letter: "C", text: "Un caballo" },
+          { letter: "D", text: "Un alfil" }
+        ],
+        correct: "C",
+        explanation: "Coronar dama, torre o alfil tras ...b4 llevaría directamente al ahogado. La única pieza que permite ganar es la subpromoción a caballo."
+      },
+      {
+        question: "¿Por qué razón exclusiva el caballo es la única pieza que salva la victoria blanca en esa primera coronación del tercer estudio?",
+        options: [
+          { letter: "A", text: "Porque puede retroceder hasta la primera fila para frenar al peón negro" },
+          { letter: "B", text: "Porque da un doblete inmediato al rey y a la casilla de coronación enemiga" },
+          { letter: "C", text: "Porque evita la regla de los cincuenta movimientos de forma inmediata" },
+          { letter: "D", text: "Porque puede sacrificarse de inmediato para deshacer el ahogado del rey negro" }
+        ],
+        correct: "D",
+        explanation: "El caballo es la única pieza capaz de sacrificarse voluntariamente tras ...b4, obligando al negro a capturarlo y rompiendo así el autoencierro y el ahogado del monarca negro."
+      },
+      {
+        question: "Avanzado el tercer estudio, tras correr con el segundo peón blanco, ¿qué deben volver a coronar las blancas para no estropear la partida?",
+        options: [
+          { letter: "A", text: "Nuevamente un caballo, ya que otra pieza permitiría un muro de tablas o ahogado" },
+          { letter: "B", text: "Una dama, para dominar la gran diagonal hacia el rincón" },
+          { letter: "C", text: "Una torre, para cortar al rey negro a lo largo de la columna b" },
+          { letter: "D", text: "Un alfil, para controlar casillas clave a distancia" }
+        ],
+        correct: "A",
+        explanation: "Cualquier otra pieza que no sea caballo choca con el muro defensivo del rey negro y conduce irremediablemente a tablas; por ello es imprescindible coronar un segundo caballo."
+      },
+      {
+        question: "¿Cómo concluye de forma asombrosa el tercer estudio frente a la desesperada carrera del peón negro?",
+        options: [
+          { letter: "A", text: "El rey blanco llega a tiempo a b1 y bloquea el peón" },
+          { letter: "B", text: "El caballo blanco da jaque mate justo una casilla antes de que el peón negro corone" },
+          { letter: "C", text: "Las blancas sacrifican el caballo para capturar el peón en séptima fila" },
+          { letter: "D", text: "Las negras coronan dama pero reciben mate de pasillo en la siguiente jugada" }
+        ],
+        correct: "B",
+        explanation: "Sin necesidad de perseguir inútilmente al peón, justo una casilla antes de que el negro corone su peón con mate, el caballo blanco asesta un sorpresivo jaque mate («hace pin y da mate»)."
+      },
+      {
+        question: "¿Qué célebre tema de la composición artística menciona el presentador al admirar la desaparición y reaparición del caballo en el tercer estudio?",
+        options: [
+          { letter: "A", text: "El tema Novotny" },
+          { letter: "B", text: "El tema Grimshaw" },
+          { letter: "C", text: "El tema del Fénix" },
+          { letter: "D", text: "El tema Plachutta" }
+        ],
+        correct: "C",
+        explanation: "Se trata del tema del Fénix, el ave mitológica que resurge de sus cenizas: un caballo se sacrifica para destruir el ahogado y posteriormente vuelve a nacer otro caballo para rematar con jaque mate."
+      }
+    ];
+
+    let userAnswers = {};
+    let answeredTotal = 0;
+    let scoreTotal = 0;
+
+    function renderQuiz() {
+      const quizContainer = document.getElementById('quiz-container');
+      quizContainer.innerHTML = '';
+
+      questionsData.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `qcard-${index}`;
+
+        let optionsHTML = '';
+        q.options.forEach(opt => {
+          optionsHTML += `
+            <button type="button" 
+                    class="option-btn" 
+                    id="btn-${index}-${opt.letter}" 
+                    onclick="handleAnswer(${index}, '${opt.letter}')">
+              <span class="opt-letter">${opt.letter})</span>
+              <span class="opt-text">${opt.text}</span>
+            </button>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="question-num">Pregunta ${index + 1} de ${questionsData.length}</div>
+          <div class="question-text">${q.question}</div>
+          <div class="options-grid" id="options-${index}">
+            ${optionsHTML}
+          </div>
+          <div class="explanation" id="expl-${index}">
+            <strong>Explicación:</strong> ${q.explanation}
+          </div>
+        `;
+        quizContainer.appendChild(card);
+      });
+    }
+
+    function handleAnswer(qIndex, selectedLetter) {
+      if (userAnswers[qIndex] !== undefined) return; // Ya respondida
+
+      userAnswers[qIndex] = selectedLetter;
+      answeredTotal++;
+
+      const currentQ = questionsData[qIndex];
+      const isCorrect = selectedLetter === currentQ.correct;
+
+      if (isCorrect) {
+        scoreTotal++;
+      }
+
+      // Desactivar todos los botones de esta pregunta
+      const optionsContainer = document.getElementById(`options-${qIndex}`);
+      const buttons = optionsContainer.querySelectorAll('.option-btn');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+      });
+
+      // Iluminar opciones
+      const chosenBtn = document.getElementById(`btn-${qIndex}-${selectedLetter}`);
+      const correctBtn = document.getElementById(`btn-${qIndex}-${currentQ.correct}`);
+
+      if (isCorrect) {
+        chosenBtn.classList.add('btn-correct');
+      } else {
+        chosenBtn.classList.add('btn-incorrect');
+        correctBtn.classList.add('btn-correct');
+        // Mostrar explicación si falla
+        const explDiv = document.getElementById(`expl-${qIndex}`);
+        explDiv.style.display = 'block';
+      }
+
+      // Actualizar progreso
+      updateProgress();
+
+      // Comprobar si se ha completado
+      if (answeredTotal === questionsData.length) {
+        showFinalResults();
+      }
+    }
+
+    function updateProgress() {
+      const progressPercent = (answeredTotal / questionsData.length) * 100;
+      document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+      document.getElementById('answered-count').textContent = answeredTotal;
+      document.getElementById('score-count').textContent = scoreTotal;
+    }
+
+    function showFinalResults() {
+      const panel = document.getElementById('final-panel');
+      const scoreDigits = document.getElementById('final-score');
+      const percentageEl = document.getElementById('final-percentage');
+      const feedbackEl = document.getElementById('final-feedback');
+
+      const percent = Math.round((scoreTotal / questionsData.length) * 100);
+      scoreDigits.textContent = `${scoreTotal} / ${questionsData.length}`;
+      percentageEl.textContent = `${percent}% de acierto`;
+
+      let feedbackMsg = '';
+      if (scoreTotal < 6) {
+        feedbackMsg = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+      } else if (scoreTotal >= 6 && scoreTotal <= 7) {
+        feedbackMsg = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+      } else if (scoreTotal >= 8 && scoreTotal <= 11) {
+        feedbackMsg = "¡Bastante bien! Tienes un buen dominio de la lección.";
+      } else if (scoreTotal === 12) {
+        feedbackMsg = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+      }
+
+      feedbackEl.textContent = feedbackMsg;
+      panel.style.display = 'block';
+
+      // Desplazar suavemente hasta el panel final
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetQuiz() {
+      userAnswers = {};
+      answeredTotal = 0;
+      scoreTotal = 0;
+      document.getElementById('final-panel').style.display = 'none';
+      updateProgress();
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicializar
+    renderQuiz();
+  </script>
+</body>
+</html>
