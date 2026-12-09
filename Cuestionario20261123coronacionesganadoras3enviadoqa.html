@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Coronaciones Ganadoras en Ajedrez</title>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #4c8c4a;
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --text: #212121;
+            --text-muted: #666666;
+            --correct: #2e7d32;
+            --incorrect: #e65100;
+            --border: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            padding: 10px 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 8px;
+            height: 12px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-light);
+            transition: width 0.3s ease;
+        }
+
+        .score-counter {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 15px;
+            border: 1.5px solid var(--border);
+            background-color: #fafafa;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #f0f4f1;
+            border-color: var(--primary-light);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct) !important;
+            color: white !important;
+            border-color: var(--correct) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect) !important;
+            color: white !important;
+            border-color: var(--incorrect) !important;
+        }
+
+        .explanation {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary);
+        }
+
+        .results-panel {
+            display: none;
+            text-align: center;
+            padding: 25px 15px;
+            background: #fdfdfd;
+            border: 2px solid var(--primary-light);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .results-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .results-percentage {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .results-message {
+            font-size: 1.05rem;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f0f4f1;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .btn-restart {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-restart:hover {
+            background-color: var(--primary-light);
+        }
+
+        footer {
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1rem;
+            letter-spacing: 1px;
+            padding: 10px;
+            margin-top: auto;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 15px;
+            }
+            header h1 {
+                font-size: 1.25rem;
+            }
+            .question-text {
+                font-size: 0.98rem;
+            }
+            .option-btn {
+                font-size: 0.9rem;
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Coronaciones Ganadoras</h1>
+            <p>Cuestionario Interactivo - MARdeAJEDREZ</p>
+        </header>
+
+        <div class="sticky-header">
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="score-counter">
+                <span id="progressText">Pregunta 0 de 12</span>
+                <span id="scoreText">Aciertos: 0</span>
+            </div>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div id="resultsPanel" class="results-panel">
+            <h2>Resultado del Cuestionario</h2>
+            <div class="results-score" id="finalScore">0 / 12</div>
+            <div class="results-percentage" id="finalPercentage">0%</div>
+            <div class="results-message" id="finalMessage"></div>
+            <button class="btn-restart" onclick="restartQuiz()">Reiniciar test</button>
+        </div>
+    </div>
+
+    <footer>MARdeAJEDREZ</footer>
+
+    <script>
+        const quizData = [
+            {
+                question: "En el primer estudio mostrado en el vídeo, ¿qué ventaja general suele obtener el jugador que logra coronar su peón antes que el rival?",
+                options: [
+                    "Anular las piezas del rival durante tres jugadas consecutivas.",
+                    "Forzar el cambio automático de los peones restantes del tablero.",
+                    "Disponer antes de la fuerza de la dama para dar mate, ganar peones o simplificar a favor.",
+                    "Ganar un turno extra para mover el rey a cualquier casilla del tablero."
+                ],
+                correct: 2, // C
+                explanation: "Al disponer antes de la dama, por regla general se obtiene ventaja dando mate, ganando material o forzando una simplificación favorable."
+            },
+            {
+                question: "En el primer estudio, ¿cuál es el peón blanco más alejado y libre para avanzar hacia la coronación?",
+                options: [
+                    "El peón de h (que avanza a h5).",
+                    "El peón de d4.",
+                    "El peón de f6.",
+                    "El peón de a2."
+                ],
+                correct: 0, // A
+                explanation: "Las blancas avanzan con el peón de h (poniéndolo en h5) por ser el peón pasado más alejado del rey rival."
+            },
+            {
+                question: "¿Por qué el rey negro no logra detener al peón blanco de h5 si las negras capturan peón en lugar de jugar f5?",
+                options: [
+                    "Porque el peón de a4 bloquea la casilla de coronación h8.",
+                    "Porque la regla del regate le impide cambiar de dirección.",
+                    "Porque el rey blanco le corta el paso directamente en el centro.",
+                    "Porque el rey negro es obstaculizado por el peón de f6 que intercepta su trayectoria hacia el cuadrado."
+                ],
+                correct: 3, // D
+                explanation: "Al aplicar la regla del cuadrado, se aprecia que el peón en f6 intercepta y obstaculiza la carrera del rey negro para frenar al peón de h."
+            },
+            {
+                question: "En el primer estudio, tras el jaque de la dama blanca, si el rey negro juega a f3, ¿cómo aseguran la victoria las blancas?",
+                options: [
+                    "Dando un jaque mate directo en la casilla h8.",
+                    "Cambiando las damas para promocionar sin oposición el peón de d4 mientras el peón negro de a4 está detenido.",
+                    "Coronando un segundo peón inmediatamente en a8.",
+                    "Moviendo el rey hacia la casilla a1 para capturar el peón de a4."
+                ],
+                correct: 1, // B
+                explanation: "Tras cambiar damas (por ejemplo con Dg5+), el peón blanco de d4 avanza imparable hacia la victoria mientras el peón negro de a4 permanece controlado."
+            },
+            {
+                question: "En la partida magistral de Obukhov contra Grabowski, ¿a qué casilla desplaza su rey la conducción negra para entrar en el cuadrado del peón blanco?",
+                options: [
+                    "A la casilla a1.",
+                    "A la casilla h5.",
+                    "A la casilla c7.",
+                    "A la casilla f4."
+                ],
+                correct: 3, // D
+                explanation: "El rey negro se coloca con gran precisión en f4, dentro del cuadrado del peón blanco, forzando al rey enemigo a ponerse en una casilla desfavorable."
+            },
+            {
+                question: "¿De qué ciudad era nativo el compositor azerí Badaj, autor del segundo estudio presentado en el vídeo?",
+                options: [
+                    "Bakú.",
+                    "Praga.",
+                    "Moscú.",
+                    "Budapest."
+                ],
+                correct: 0, // A
+                explanation: "El narrador explica que el compositor azerí Badaj nació en Bakú ('la tierra de Kasparov')."
+            },
+            {
+                question: "En el estudio de Badaj, ¿por qué motivo las blancas ganan la partida permitiendo voluntariamente que el rival corone primero?",
+                options: [
+                    "Porque el peón de f5 se transforma en torre automáticamente.",
+                    "Porque la FIDE otorga la victoria al jugador con menos peones.",
+                    "Porque el rey negro está encerrado y las blancas construyen una red de mate.",
+                    "Porque la dama negra queda ahogada nada más promocionar."
+                ],
+                correct: 2, // C
+                explanation: "Las blancas aprovechan que el rey negro está encerrado sin casillas de escape para tejer una red de mate (con Ke3/Kf4), haciendo irrelevante que el negro corone."
+            },
+            {
+                question: "¿Qué afirmación didáctica destaca el narrador durante el estudio de Badaj?",
+                options: [
+                    "Que la táctica solo existe cuando hay damas en el tablero.",
+                    "Que en ajedrez siempre hay táctica, incluso en finales de peones.",
+                    "Que en los finales de peones es imposible dar jaque mate.",
+                    "Que la táctica no se aplica a los estudios artísticos."
+                ],
+                correct: 1, // B
+                explanation: "El narrador enfatiza que 'en ajedrez siempre hay táctica, aunque sea un final de peones como este'."
+            },
+            {
+                question: "En la partida entre Obukhov y Grabowski, ¿cuál es el beneficio táctico de perseguir al peón blanco con el rey negro?",
+                options: [
+                    "Obligar al rey blanco a ponerse en una casilla donde reciba jaque cuando el negro corone su peón.",
+                    "Capturar todas las piezas del flanco de dama en dos jugadas.",
+                    "Forzar las tablas por ahogado inmediato.",
+                    "Permitir que las blancas promocionen dos damas seguidas."
+                ],
+                correct: 0, // A
+                explanation: "Al obligar al rey blanco a defender su peón, este se ve forzado a situarse en una casilla donde la coronación negra dará jaque, ganando un tiempo clave."
+            },
+            {
+                question: "¿Qué famosa partida entre Grandes Maestros se cita en el vídeo como ejemplo de obligar al rey rival a recibir jaque al coronar?",
+                options: [
+                    "Fischer vs. Spassky.",
+                    "Kasparov vs. Karpov.",
+                    "Smejkal vs. Karpov.",
+                    "Capablanca vs. Alekhine."
+                ],
+                correct: 2, // C
+                explanation: "Se menciona la famosa partida Smejkal contra Karpov, donde Karpov maniobra para que el rey blanco acabe en una casilla expuesta a jaque tras la coronación."
+            },
+            {
+                question: "En el remate del final cuando el peón enemigo está en séptima fila, ¿qué error advierte el narrador que debemos evitar si tenemos la dama?",
+                options: [
+                    "Mover el rey hacia el centro del tablero.",
+                    "Capturar descuidadamente con la dama y provocar el ahogado del rey rival.",
+                    "Dar jaque mate en menos de dos jugadas.",
+                    "Cambiar el peón por un caballo."
+                ],
+                correct: 1, // B
+                explanation: "El vídeo advierte sobre el descuido de comer el peón con la dama sin calcular, lo que provocaría tablas por ahogado ('ojo que ahogamos')."
+            },
+            {
+                question: "¿Con qué mensaje y petición se despide el canal MARdeAJEDREZ al concluir el vídeo?",
+                options: [
+                    "Pidiendo que los espectadores no jueguen finales de peones.",
+                    "Anunciando que no se publicarán más vídeos de ajedrez.",
+                    "Recordando que los estudios de ajedrez carecen de utilidad práctica.",
+                    "Agradeciendo compartir ese rato de ajedrez, e invitando a dar a 'me gusta', compartir y suscribirse al canal."
+                ],
+                correct: 3, // D
+                explanation: "El narrador concluye agradeciendo el tiempo compartido e invitando al público a suscribirse, dar a 'me gusta' y compartir el vídeo."
+            }
+        ];
+
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            quizData.forEach((q, qIndex) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `qCard-${qIndex}`;
+
+                const qNumber = document.createElement('div');
+                qNumber.className = 'question-number';
+                qNumber.textContent = `Pregunta ${qIndex + 1} de 12`;
+
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.textContent = q.question;
+
+                const optionsList = document.createElement('div');
+                optionsList.className = 'options-list';
+
+                const letters = ['A', 'B', 'C', 'D'];
+
+                q.options.forEach((opt, oIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.id = `opt-${qIndex}-${oIndex}`;
+                    btn.innerHTML = `<strong>${letters[oIndex]})</strong>&nbsp; ${opt}`;
+                    btn.onclick = () => selectOption(qIndex, oIndex);
+                    optionsList.appendChild(btn);
+                });
+
+                const explanation = document.createElement('div');
+                explanation.className = 'explanation';
+                explanation.id = `exp-${qIndex}`;
+                explanation.innerHTML = `<strong>Explicación:</strong> ${q.explanation}`;
+
+                card.appendChild(qNumber);
+                card.appendChild(qText);
+                card.appendChild(optionsList);
+                card.appendChild(explanation);
+
+                container.appendChild(card);
+            });
+        }
+
+        function selectOption(qIndex, selectedOption) {
+            const q = quizData[qIndex];
+            const isCorrect = selectedOption === q.correct;
+
+            // Lock all options for this question
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-${qIndex}-${i}`);
+                btn.disabled = true;
+            }
+
+            const selectedBtn = document.getElementById(`opt-${qIndex}-${selectedOption}`);
+            const correctBtn = document.getElementById(`opt-${qIndex}-${q.correct}`);
+            const expBox = document.getElementById(`exp-${qIndex}`);
+
+            if (isCorrect) {
+                selectedBtn.classList.add('correct');
+                score++;
+            } else {
+                selectedBtn.classList.add('incorrect');
+                correctBtn.classList.add('correct');
+            }
+
+            expBox.style.display = 'block';
+
+            answeredCount++;
+            updateHeaderProgress();
+
+            if (answeredCount === quizData.length) {
+                showResults();
+            }
+        }
+
+        function updateHeaderProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const scoreText = document.getElementById('scoreText');
+
+            const percentage = (answeredCount / quizData.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = `Pregunta ${answeredCount} de 12`;
+            scoreText.textContent = `Aciertos: ${score}`;
+        }
+
+        function showResults() {
+            const resultsPanel = document.getElementById('resultsPanel');
+            const finalScore = document.getElementById('finalScore');
+            const finalPercentage = document.getElementById('finalPercentage');
+            const finalMessage = document.getElementById('finalMessage');
+
+            const pct = Math.round((score / quizData.length) * 100);
+
+            finalScore.textContent = `${score} / 12`;
+            finalPercentage.textContent = `${pct}% de aciertos`;
+
+            let message = "";
+            if (score < 6) {
+                message = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+            } else if (score >= 6 && score <= 7) {
+                message = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+            } else if (score >= 8 && score <= 11) {
+                message = "¡Bastante bien! Tienes un buen dominio de la lección.";
+            } else if (score === 12) {
+                message = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+            }
+
+            finalMessage.textContent = message;
+            resultsPanel.style.display = 'block';
+
+            resultsPanel.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function restartQuiz() {
+            score = 0;
+            answeredCount = 0;
+            document.getElementById('resultsPanel').style.display = 'none';
+            updateHeaderProgress();
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize quiz
+        renderQuiz();
+    </script>
+</body>
+</html>
