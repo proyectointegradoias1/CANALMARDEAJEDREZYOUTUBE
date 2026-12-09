@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coronaciones Ganadoras (I) - Cuestionario MARdeAJEDREZ</title>
+  <style>
+    :root {
+      --bg-color: #12181b;
+      --card-bg: #1e262c;
+      --primary-color: #2b7fff;
+      --text-main: #f0f4f8;
+      --text-muted: #9fb3c8;
+      --correct-color: #2e7d32;
+      --correct-light: #e8f5e9;
+      --wrong-color: #e65100;
+      --wrong-light: #fff3e0;
+      --border-color: #2a353f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 15px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 10px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+      background-color: rgba(30, 38, 44, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 25px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background-color: #101418;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2b7fff, #00d2ff);
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .question-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #ffffff;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+      padding: 12px 15px;
+      background-color: #27313a;
+      border: 1.5px solid #364452;
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: #323f4b;
+      border-color: var(--primary-color);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      font-weight: bold;
+      margin-right: 10px;
+      min-width: 24px;
+      color: var(--primary-color);
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    /* Feedback states */
+    .option-btn.correct {
+      background-color: var(--correct-color) !important;
+      border-color: var(--correct-color) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.correct .option-letter {
+      color: #ffffff !important;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--wrong-color) !important;
+      border-color: var(--wrong-color) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.wrong .option-letter {
+      color: #ffffff !important;
+    }
+
+    .explanation-box {
+      margin-top: 15px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background-color: #171e24;
+      border-left: 4px solid var(--primary-color);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .explanation-box strong {
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .result-card {
+      display: none;
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 30px 20px;
+      text-align: center;
+      margin-top: 10px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+
+    .result-score {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      margin: 10px 0;
+    }
+
+    .result-percentage {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 15px;
+    }
+
+    .result-msg {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      padding: 15px;
+      background-color: #161c22;
+      border-radius: 8px;
+    }
+
+    .reset-btn {
+      background: linear-gradient(135deg, #2b7fff, #1a5bb8);
+      color: #ffffff;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .reset-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(43, 127, 255, 0.4);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 0 10px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-top: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 760px;
+      margin-top: auto;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.3rem;
+      }
+      .question-card {
+        padding: 15px;
+      }
+      .option-btn {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Coronaciones Ganadoras (I)</h1>
+      <p>Cuestionario Interactivo y Autoevaluable</p>
+    </header>
+
+    <div class="sticky-header">
+      <div class="progress-info">
+        <span id="progress-text">Pregunta 0 de 12</span>
+        <span id="score-text">Aciertos: 0</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="quiz-questions"></div>
+
+    <div id="result-card" class="result-card">
+      <h2>¡Cuestionario Completado!</h2>
+      <div class="result-score" id="result-score-val">0 / 12</div>
+      <div class="result-percentage" id="result-percentage-val">0% de aciertos</div>
+      <div class="result-msg" id="result-msg-val"></div>
+      <button class="reset-btn" onclick="resetQuiz()">Volver a intentarlo</button>
+    </div>
+  </div>
+
+  <footer>
+    MARdeAJEDREZ
+  </footer>
+
+  <script>
+    const quizData = [
+      {
+        question: "1. En un final donde los peones promocionan en casillas de la gran diagonal, ¿qué ventaja principal tiene el bando que corona en primer lugar?",
+        options: [
+          "Permite cambiar damas en la siguiente jugada de forma obligatoria.",
+          "Controla la casilla de coronación del peón enemigo desde la distancia.",
+          "Obliga al rey enemigo a quedar ahogado de forma automática.",
+          "Puede capturar inmediatamente la torre del rival."
+        ],
+        correct: 1, // B
+        explanation: "Al coronar primero en un extremo de la gran diagonal (por ejemplo en h8), la nueva dama controla la casilla opuesta de la diagonal (a1), impidiendo la coronación efectiva del rival."
+      },
+      {
+        question: "2. En la primera posición de entrenamiento del vídeo, ¿qué jugada realiza el blanco en primer lugar para abrir paso a su peón pasado?",
+        options: [
+          "Capturar el peón de h5.",
+          "Avanzar el rey a la casilla g4.",
+          "Sacrificar el peón de f4.",
+          "Mover la torre a la octava fila."
+        ],
+        correct: 0, // A
+        explanation: "El blanco captura en primer lugar el peón de h5 para despejar la ruta de su propio peón de h4 y dar comienzo a la carrera de coronación."
+      },
+      {
+        question: "3. ¿Quién conducía las piezas negras y logró la victoria en la partida de 1973 (Leningrado) mostrada en el vídeo?",
+        options: [
+          "Jan Smejkal.",
+          "Ángel Martín.",
+          "Anatoly Karpov.",
+          "Infantozzi."
+        ],
+        correct: 2, // C
+        explanation: "Se trata de la posición final de una partida disputada en Leningrado en 1973 donde el futuro campeón mundial Anatoly Karpov jugaba con negras."
+      },
+      {
+        question: "4. ¿Qué sorprendente jugada de alfil realizó Karpov antes de iniciar la carrera final de peones en dicha partida?",
+        options: [
+          "Alfil f2.",
+          "Alfil b4.",
+          "Alfil e7.",
+          "Alfil c5."
+        ],
+        correct: 3, // D
+        explanation: "Karpov jugó ...Ac5, una jugada espectacular que sorprendió al comentarista y obligó al abandono de Smejkal o a la captura forzosa de la pieza."
+      },
+      {
+        question: "5. ¿Cuál era el objetivo táctico principal de la jugada ...Ac5 en la partida de Karpov?",
+        options: [
+          "Obligar al rey blanco a capturar el alfil si quería promocionar su peón.",
+          "Dar mate en una sola jugada.",
+          "Defender el peón negro desde la retaguardia.",
+          "Bloquear la gran diagonal para evitar la coronación del blanco."
+        ],
+        correct: 0, // A
+        explanation: "La jugada ...Ac5 obligaba al rey blanco a capturar el alfil para poder avanzar su propio peón, haciéndole perder un tiempo imprescindible."
+      },
+      {
+        question: "6. ¿Por qué resulta tan decisiva la coronación del peón negro de Karpov tras la captura del alfil en c5?",
+        options: [
+          "Porque el rey blanco queda en posición de jaque continuo.",
+          "Porque Karpov corona su peón en posición de jaque.",
+          "Porque las blancas sufren una clavada absoluta en la primera fila.",
+          "Porque el peón blanco de a7 es capturado en el acto."
+        ],
+        correct: 1, // B
+        explanation: "Coronar en posición de jaque otorga una ventaja enorme ya que no da tiempo al rival a realizar su propia coronación y permite tomar la iniciativa."
+      },
+      {
+        question: "7. En el final de dama contra peón en séptima fila, ¿cuál es el objetivo fundamental de la dama cuando el rey propio está lejos?",
+        options: [
+          "Provocar jaque perpetuo en la gran diagonal.",
+          "Capturar el peón sacrificando la dama si el rey rival se acerca.",
+          "Obligar al rey enemigo a ponerse delante de su peón para poder acercar el propio rey.",
+          "Bloquear la casilla de coronación usando el rey desde d7."
+        ],
+        correct: 2, // C
+        explanation: "La maniobra de la dama consiste en dar jaques y ataques dobles para forzar al rey blanco a colocarse delante de su propio peón. Al quedar el peón bloqueado, el rey negro aprovecha para avanzar."
+      },
+      {
+        question: "8. Además de dar jaques y ataques dobles, ¿qué otra jugada con el rey negro menciona el vídeo para bloquear el peón enemigo?",
+        options: [
+          "Rey e6.",
+          "Rey c8.",
+          "Rey f5.",
+          "Rey d7, clavando el peón para impedir su avance."
+        ],
+        correct: 3, // D
+        explanation: "El vídeo muestra que la jugada Rey d7 es una alternativa eficaz porque clava el peón enemigo impidiendo su avance mientras la dama reorganiza su ataque."
+      },
+      {
+        question: "9. ¿De qué nacionalidad es el compositor Infantozzi, autor de una de las posiciones estudiadas en el vídeo?",
+        options: [
+          "Ruso.",
+          "Checo.",
+          "Uruguayo.",
+          "Español."
+        ],
+        correct: 2, // C
+        explanation: "El vídeo presenta una composición del uruguayo Infantozzi, habitual compositor de estudios citado en el canal."
+      },
+      {
+        question: "10. En el estudio de Infantozzi, si las negras responden f5, ¿por qué es un error capturar ese peón con el rey (Rxf5)?",
+        options: [
+          "Porque el peón negro de c2 llevará a un final de tablas por recurso de ahogado.",
+          "Porque las negras capturan la dama blanca en la jugada posterior.",
+          "Porque el rey blanco recibe mate en dos jugadas.",
+          "Porque el bando negro corona con jaque en la casilla c1."
+        ],
+        correct: 0, // A
+        explanation: "Si el rey captura en f5, el peón negro de c llega a c2 y la defensa negra consigue tablas por la maniobra típica de rey ahogado frente a la dama."
+      },
+      {
+        question: "11. Según la teoría expuesta en el vídeo, ¿con el peón de qué columnas en séptima fila apoyado por su rey se pueden producir tablas por ahogado frente a una dama?",
+        options: [
+          "Exclusivamente con los peones centrales (d y e).",
+          "Únicamente con los peones de torre (a y h).",
+          "Solamente con los peones de caballo (b y g).",
+          "Con los peones de las columnas c, f, a y h."
+        ],
+        correct: 3, // D
+        explanation: "En los finales de dama contra peón en séptima fila defendido por su rey, los peones de alfil (c, f) y de torre (a, h) disponen del recurso defensivo del ahogado."
+      },
+      {
+        question: "12. En la variante final del estudio de Infantozzi, ¿cómo se desarticula la amenaza de recurso de ahogado para certificar la victoria blanca?",
+        options: [
+          "Promocionando un segundo peón en h8.",
+          "Capturando el peón de f5 con la dama.",
+          "Llevando el rey blanco a c1 inmediatamente.",
+          "Permitiendo que las negras coronen en f1 para dar mate rápido."
+        ],
+        correct: 1, // B
+        explanation: "Para evitar que el negro quede ahogado, la dama blanca captura el peón de f5 en el momento adecuado, dejando así que el rival disponga de otros movimientos y se pueda dar el mate."
+      }
+    ];
+
+    let answeredCount = 0;
+    let score = 0;
+    const totalQuestions = quizData.length;
+
+    function initQuiz() {
+      const container = document.getElementById('quiz-questions');
+      container.innerHTML = '';
+      answeredCount = 0;
+      score = 0;
+      updateHeader();
+
+      document.getElementById('result-card').style.display = 'none';
+
+      quizData.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${qIndex}`;
+
+        const title = document.createElement('div');
+        title.className = 'question-title';
+        title.textContent = q.question;
+        card.appendChild(title);
+
+        const optionsGrid = document.createElement('div');
+        optionsGrid.className = 'options-grid';
+
+        const letters = ['A', 'B', 'C', 'D'];
+        q.options.forEach((optText, oIndex) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.onclick = () => selectOption(qIndex, oIndex);
+
+          const letterSpan = document.createElement('span');
+          letterSpan.className = 'option-letter';
+          letterSpan.textContent = `${letters[oIndex]})`;
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'option-text';
+          textSpan.textContent = optText;
+
+          btn.appendChild(letterSpan);
+          btn.appendChild(textSpan);
+          optionsGrid.appendChild(btn);
+        });
+
+        card.appendChild(optionsGrid);
+
+        const expBox = document.createElement('div');
+        expBox.className = 'explanation-box';
+        expBox.id = `explanation-${qIndex}`;
+        card.appendChild(expBox);
+
+        container.appendChild(card);
+      });
+    }
+
+    function selectOption(qIndex, selectedIndex) {
+      const q = quizData[qIndex];
+      const qCard = document.getElementById(`question-${qIndex}`);
+      const buttons = qCard.querySelectorAll('.option-btn');
+      const expBox = document.getElementById(`explanation-${qIndex}`);
+
+      // Lock buttons
+      buttons.forEach(btn => btn.disabled = true);
+
+      const isCorrect = selectedIndex === q.correct;
+      if (isCorrect) {
+        buttons[selectedIndex].classList.add('correct');
+        score++;
+        expBox.innerHTML = `<strong>¡Correcto!</strong> ${q.explanation}`;
+        expBox.style.borderLeftColor = 'var(--correct-color)';
+      } else {
+        buttons[selectedIndex].classList.add('wrong');
+        buttons[q.correct].classList.add('correct');
+        expBox.innerHTML = `<strong>Explicación:</strong> ${q.explanation}`;
+        expBox.style.borderLeftColor = 'var(--wrong-color)';
+      }
+
+      expBox.style.display = 'block';
+      answeredCount++;
+      updateHeader();
+
+      if (answeredCount === totalQuestions) {
+        showResults();
+      }
+    }
+
+    function updateHeader() {
+      document.getElementById('progress-text').textContent = `Pregunta ${answeredCount} de ${totalQuestions}`;
+      document.getElementById('score-text').textContent = `Aciertos: ${score}`;
+      const percentage = (answeredCount / totalQuestions) * 100;
+      document.getElementById('progress-fill').style.width = `${percentage}%`;
+    }
+
+    function showResults() {
+      const resultCard = document.getElementById('result-card');
+      const scoreVal = document.getElementById('result-score-val');
+      const percVal = document.getElementById('result-percentage-val');
+      const msgVal = document.getElementById('result-msg-val');
+
+      const percentage = Math.round((score / totalQuestions) * 100);
+
+      scoreVal.textContent = `${score} / ${totalQuestions}`;
+      percVal.textContent = `${percentage}% de aciertos`;
+
+      let feedbackMsg = "";
+      if (score < 6) {
+        feedbackMsg = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+      } else if (score >= 6 && score <= 7) {
+        feedbackMsg = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+      } else if (score >= 8 && score <= 11) {
+        feedbackMsg = "¡Bastante bien! Tienes un buen dominio de la lección.";
+      } else if (score === 12) {
+        feedbackMsg = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+      }
+
+      msgVal.textContent = feedbackMsg;
+      resultCard.style.display = 'block';
+
+      resultCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      initQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', initQuiz);
+  </script>
+</body>
+</html>
