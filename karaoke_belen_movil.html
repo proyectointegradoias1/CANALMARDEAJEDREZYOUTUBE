@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#111"><title>Karaoke · Vídeo del Belén</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#111;color:#eee;font-family:Georgia,serif;overflow:hidden}
+#inicio{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;font-family:Arial,sans-serif;text-align:center;padding:30px}
+#inicio h1{color:#e9c46a;font-weight:normal;font-size:clamp(24px,7vw,34px);margin:0}
+#inicio p{font-size:clamp(16px,4.5vw,20px);color:#ccc;max-width:800px;line-height:1.5;margin:0}
+#go{font-size:clamp(26px,8vw,34px);padding:20px 50px;border:0;border-radius:14px;background:#e9c46a;color:#222;cursor:pointer}
+#vel{font-size:16px;color:#888}
+#count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(120px,40vw,220px);color:#e9c46a}
+#karaoke{position:fixed;inset:0;display:none}
+#texto{position:absolute;left:6%;right:6%;top:0;transition:transform .8s ease;font-size:clamp(26px,6.5vw,50px);line-height:1.45}
+.fr{margin:0 0 26px;color:#555}.fr.par{margin-top:60px}
+.w{transition:color .2s}.w.on{color:#fff}.fr.hecha .w.on{color:#666}.w.now{color:#e9c46a}
+#barra{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(20,18,14,.92);font-family:Arial,sans-serif;font-size:18px}
+#barra button{font-size:18px;padding:10px 20px;border:0;border-radius:8px;cursor:pointer;background:#444;color:#eee;margin-left:10px}
+#rec{display:inline-block;width:14px;height:14px;border-radius:50%;background:#e33;margin-right:8px;animation:b 1s infinite}@keyframes b{50%{opacity:.2}}
+#pausaTxt{color:#e9c46a;font-size:26px;position:fixed;top:40%;left:0;right:0;text-align:center;display:none;font-family:Arial,sans-serif}
+#fin{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-family:Arial,sans-serif;font-size:22px;text-align:center;padding:30px}
+#fin audio{width:min(700px,90%)}#fin button{font-size:20px;padding:12px 24px;border:0;border-radius:8px;cursor:pointer;background:#e9c46a;color:#222;margin:6px}
+</style></head><body>
+<div id="inicio">
+<h1>Karaoke · El Belén</h1>
+<p>Pulsa el botón y permite el micrófono. Tras una cuenta atrás de 3 segundos el texto empieza a iluminarse <b>solo</b>, a ritmo tranquilo y sin pararse. Tú solo tienes que ir leyendo lo que se ilumina en amarillo. La pantalla no se apaga mientras grabas. Al acabar se guardan solos los dos archivos en <b>Descargas</b>, y también puedes enviarlos con «Compartir».</p>
+<button id="go">▶ Empezar</button>
+<div id="vel">Ritmo: <input id="ppm" type="range" min="90" max="150" value="143"> <span id="ppmv">143</span> palabras por minuto · duración aprox. <span id="durv"></span></div>
+</div>
+<div id="count"></div>
+<div id="karaoke"><div id="texto"></div></div>
+<div id="pausaTxt">· respira ·</div>
+<div id="barra"><span><span id="rec"></span>Grabando <span id="clock">0:00</span> / <span id="tot"></span></span>
+<span><button id="stop">■ Detener y guardar</button><button id="cancel">✕ Cancelar</button></span></div>
+<div id="fin"><div id="finTxt"></div><audio id="player" controls></audio>
+<div><button id="dlA">Descargar audio otra vez</button><button id="dlJ">Descargar JSON otra vez</button><button id="share">📤 Compartir los dos archivos</button><button id="again">Volver a grabar</button></div></div>
+<script>
+const PARRAFOS=[["Ya llegan los días de navidad, ya llegan los días, la familia, los amigos y vecinos, las fiestas, los regalos, posibles vacaciones, los encuentros."], ["Pero ¿sólo eso? ¿Hay algo más? Sí, hay algo más.", "Es difícil de ver, al igual que fue casi incomprensible aquel nacimiento del Enmanuel, del Dios-con-nosotros en un pesebre."], ["Este pesebre que ves, es bonito, pero ¿cómo sería el lugar donde la Virgen María tuvo al niño junto a José?", "Es difícil de imaginar porque han pasado ya muchos siglos."], ["Pero si te dijera que tú eres ese pesebre, ¿qué pensarías?", "O mejor dicho ¿Y si nuestro mundo fuese un gran pesebre?", "Me dirías que eso no tiene nada que ver con la navidad."], ["Pero tiene sentido. Yo puedo ser el lugar donde Dios quiere nacer, donde quiere ser acogido. Es algo increíble:", "todo un Dios Altísimo quiere hacerse frágil, como tú y como yo.", "Todo un Dios Todopoderoso que sostiene el mundo, quiere ser sostenido por una madre, quiere ser sostenido y acogido por ti."], ["Y eso me lleva a pensar que soy amado, que soy importante para Dios, que no soy insignificante, que mi vida no está al capricho de las circunstancias, que no soy alguien que vaga por el mundo sin saber adónde ir."], ["Dios podría haber nacido en Roma, la capital del mundo, podría haber nacido en Jerusalén la capital religiosa de Israel, pero quiso nacer en Belén, un pueblo olvidado, sin importancia, lejos de lo deslumbrante, de lo extraordinario, de lo que llama la atención;", "y en Belén, no nace en una casa, tampoco había sitio para él en la posada, sino en un lugar inhóspito:", "un pesebre, un lugar para los animales."], ["¿A qué Dios se le hubiese ocurrido tal cosa?", "Solo a uno que piensa en ti, cree en ti y te ama.", "Un Dios que quiere compartir tu fragilidad, tu imperfección, tus proyectos, tu vida."], ["Es verdad, Dios quiso nacer en medio de nosotros, en medio de sufrimientos, en medio de anhelos, en medio de nuestras postraciones, nuestras caídas, en medio de nuestra suciedad, en medio de nuestra pequeñez."], ["En esa fría noche, una luz nos brilló.", "Haz tuya esa noche, haz tuya esa luz que no es otra que un niño que necesita ser acogido, querido, amado, no es un Dios que te da miedo, un Dios que no te humilla, no es un Dios indiferente a tu vida, es un Dios que quiere nacer en ti."], ["Feliz Navidad"]];
+const $=id=>document.getElementById(id);
+const PAUSA_FRASE=0.7, PAUSA_PARRAFO=2.2, INICIO=0.5;
+let wl=null,plan,stream,rec,chunks,t0,raf,cancelled=false,blob,json,ext;
+function weight(w){return 0.55+w.replace(/[^\wáéíóúñü]/gi,'').length/7+(/[,;:]$/.test(w)?0.35:0)+(/[.?!]$/.test(w)?0.55:0)}
+function build(){
+  const ppm=+$('ppm').value; let n=0; PARRAFOS.forEach(p=>p.forEach(f=>n+=f.split(/\s+/).length));
+  let wsum=0; PARRAFOS.forEach(p=>p.forEach(f=>f.split(/\s+/).forEach(w=>wsum+=weight(w))));
+  const k=(n*60/ppm)/wsum; let t=INICIO; const frases=[],words=[];
+  PARRAFOS.forEach((p,i)=>{ if(i>0)t+=PAUSA_PARRAFO-PAUSA_FRASE;
+    p.forEach((f,j)=>{ const fi={parrafo:i+1,texto:f,inicio:+t.toFixed(2),nueva:j===0}; 
+      f.split(/\s+/).forEach(w=>{const d=weight(w)*k;words.push({w,t0:t,t1:t+d,f:frases.length});t+=d});
+      fi.fin=+t.toFixed(2);frases.push(fi);t+=PAUSA_FRASE;});});
+  return {frases,words,total:t+1.0};
+}
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function upd(){$('ppmv').textContent=$('ppm').value;$('durv').textContent=fmt(build().total)}
+$('ppm').oninput=upd;upd();
+function render(){
+  $('texto').innerHTML=plan.frases.map((f,i)=>'<div class="fr'+(f.nueva&&i>0?' par':'')+'" id="f'+i+'">'+
+    plan.words.map((w,j)=>w.f===i?'<span class="w" id="w'+j+'">'+w.w+' </span>':'').join('')+'</div>').join('');
+}
+$('go').onclick=async()=>{
+  try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){alert('No se pudo abrir el micrófono: '+e.message);return}
+  try{await document.documentElement.requestFullscreen()}catch(e){}
+  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  plan=build();render();lastF=-1;$('tot').textContent=fmt(plan.total);
+  $('inicio').style.display='none';$('fin').style.display='none';$('karaoke').style.display='block';
+  $('count').style.display='flex';for(const n of [3,2,1]){$('count').textContent=n;await new Promise(r=>setTimeout(r,1000))}
+  $('count').style.display='none';
+  const mt=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  ext=mt.includes('mp4')?'m4a':mt.includes('ogg')?'ogg':'webm';
+  chunks=[];cancelled=false;rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:128000}:{});
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.onstop=finish;rec.start(1000);
+  t0=performance.now();$('barra').style.display='flex';tick();
+};
+let lastF=-1;
+function tick(){
+  const t=(performance.now()-t0)/1000;$('clock').textContent=fmt(t);
+  let cur=-1;
+  for(let j=0;j<plan.words.length;j++){const w=plan.words[j],el=$('w'+j);
+    const c=t>=w.t1?'w on':t>=w.t0?'w now':'w'; if(el.className!==c)el.className=c; if(t>=w.t0)cur=w.f;}
+  const fa=cur<0?0:cur; if(fa!==lastF){if(lastF>=0)$('f'+lastF).classList.add('hecha');lastF=fa;const el=$('f'+fa);
+    $('texto').style.transform='translateY('+(window.innerHeight*0.33-el.offsetTop)+'px)';}
+  const enPausa=plan.words.every(w=>!(t>=w.t0&&t<w.t1)) && t>plan.words[0].t0 && t<plan.words[plan.words.length-1].t1;
+  $('pausaTxt').style.display=enPausa?'block':'none';
+  if(t>=plan.total){stop();return}
+  raf=requestAnimationFrame(tick);
+}
+function stop(){cancelAnimationFrame(raf);try{wl&&wl.release();wl=null}catch(e){}$('barra').style.display='none';$('pausaTxt').style.display='none';if(rec&&rec.state!=='inactive')rec.stop();}
+function dl(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function finish(){
+  const dur=(performance.now()-t0)/1000;$('karaoke').style.display='none';
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(cancelled){chunks=[];$('inicio').style.display='flex';return}
+  blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+  json=new Blob([JSON.stringify({proyecto:'Vídeo del Belén · Santa María y San Miguel',fecha:new Date().toISOString(),
+    audio:'narracion_belen.'+ext,modo:'karaoke automático',velocidad_ppm:+$('ppm').value,duracion:+dur.toFixed(2),
+    completo:dur>=plan.total-0.5,frases:plan.frases.filter(f=>f.inicio<dur)},null,2)],{type:'application/json'});
+  $('player').src=URL.createObjectURL(blob);$('finTxt').innerHTML='<b>Grabación guardada</b> ('+fmt(dur)+'). Se han descargado <b>narracion_belen.'+ext+'</b> y <b>narracion_belen.json</b>. Súbeme los dos.';
+  $('fin').style.display='flex';dl(blob,'narracion_belen.'+ext);setTimeout(()=>dl(json,'narracion_belen.json'),700);
+}
+$('stop').onclick=()=>stop();
+$('cancel').onclick=()=>{cancelled=true;stop()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rec&&rec.state==='recording'){cancelled=true;stop()}});
+$('dlA').onclick=()=>dl(blob,'narracion_belen.'+ext);$('dlJ').onclick=()=>dl(json,'narracion_belen.json');
+$('share').onclick=async()=>{const fs=[new File([blob],'narracion_belen.'+ext,{type:blob.type}),new File([json],'narracion_belen.json',{type:'application/json'})];
+  if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:'Narración del Belén'})}catch(e){}}
+  else alert('Este móvil no permite compartir archivos desde aquí. Están en la carpeta Descargas.');};
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&rec&&rec.state==='recording'){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}});
+$('again').onclick=()=>{$('fin').style.display='none';$('inicio').style.display='flex'};
+</script></body></html>
