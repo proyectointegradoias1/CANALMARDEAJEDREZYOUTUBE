@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El rodeo en los finales de peones - MARdeAJEDREZ</title>
+<style>
+  :root {
+    --primary: #1565c0;
+    --primary-dark: #0d47a1;
+    --correct: #2e7d32;
+    --incorrect: #e65100;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #212121;
+    --text-muted: #666666;
+    --border: #e0e0e0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+
+  .progress-section {
+    padding: 14px 20px;
+    background: #eef2f7;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #cfd8dc;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.3s ease;
+  }
+
+  #quiz-container {
+    padding: 20px;
+  }
+
+  .question-card {
+    display: none;
+  }
+
+  .question-card.active {
+    display: block;
+  }
+
+  .question-number {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--primary);
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .question-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 0.95rem;
+    background: #fafafa;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: #f0f4f8;
+    border-color: var(--primary);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-letter {
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 22px;
+  }
+
+  .option-btn.correct {
+    background-color: #e8f5e9 !important;
+    border-color: var(--correct) !important;
+    color: var(--correct) !important;
+    font-weight: 600;
+  }
+
+  .option-btn.correct .opt-letter {
+    color: var(--correct);
+  }
+
+  .option-btn.incorrect {
+    background-color: #fff3e0 !important;
+    border-color: var(--incorrect) !important;
+    color: var(--incorrect) !important;
+    font-weight: 600;
+  }
+
+  .option-btn.incorrect .opt-letter {
+    color: var(--incorrect);
+  }
+
+  .explanation-box {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #fafafa;
+    border-left: 4px solid var(--primary);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: #424242;
+  }
+
+  .next-btn-container {
+    margin-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .action-btn {
+    padding: 10px 20px;
+    background: var(--primary);
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .action-btn:hover {
+    background: var(--primary-dark);
+  }
+
+  /* Result screen */
+  .result-card {
+    text-align: center;
+    padding: 30px 20px;
+  }
+
+  .score-circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: #eef2f7;
+    border: 4px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .percentage-text {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .feedback-msg {
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 24px;
+    line-height: 1.45;
+    padding: 0 10px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    background: #fafafa;
+  }
+
+  footer strong {
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>El rodeo en los finales de peones</h1>
+    <p>Cuestionario interactivo de entrenamiento</p>
+  </header>
+
+  <div class="progress-section">
+    <div class="progress-info">
+      <span id="progress-text">Pregunta 1 de 12</span>
+      <span id="score-text">Aciertos: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <div id="quiz-container">
+    <!-- Questions injected by JS -->
+  </div>
+
+  <div id="result-container" class="result-card" style="display: none;">
+    <div class="score-circle" id="final-score">0/12</div>
+    <div class="percentage-text" id="final-percent">0% de aciertos</div>
+    <p class="feedback-msg" id="final-feedback"></p>
+    <button class="action-btn" onclick="restartQuiz()">Reiniciar cuestionario</button>
+  </div>
+
+  <footer>
+    Canal de ajedrez: <strong>MARdeAJEDREZ</strong>
+  </footer>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "¿Cuál es la función primordial del rodeo en los finales de peones según se explica al inicio del vídeo?",
+    options: [
+      "Provocar el ahogado inmediato del rey contrario contra la banda.",
+      "Evitar que el rey contrario pueda hacernos una oposición o nos pueda bloquear el paso.",
+      "Sacrificar el peón lateralmente para acelerar la promoción por el centro.",
+      "Permitir que el peón avance en solitario sin requerir el apoyo del propio rey."
+    ],
+    correct: 1, // B
+    exp: "Como indica el propio nombre, el rodeo se utiliza para impedir que el rey rival tome la oposición o bloquee el paso de nuestro monarca."
+  },
+  {
+    q: "Según la regla explicada, cuando un peón todavía no ha pasado la mitad del tablero, ¿dónde se sitúan sus casillas críticas o clave?",
+    options: [
+      "En la fila inmediatamente posterior al peón.",
+      "En las casillas adyacentes de su misma fila.",
+      "En toda la columna de coronación por delante del peón.",
+      "En las tres casillas que están dos filas más adelante de donde se encuentra el peón."
+    ],
+    correct: 3, // D
+    exp: "Si el peón no ha rebasado el ecuador del tablero, las casillas críticas son exactamente las tres casillas situadas dos filas por delante del peón."
+  },
+  {
+    q: "¿Qué metáfora deportiva emplea el presentador para ilustrar por qué se prefiere dar la vuelta por el flanco libre?",
+    options: [
+      "Evitar al defensa central para meter un gol con mayor facilidad.",
+      "Regatear al portero en un mano a mano dentro del área.",
+      "Lanzar un contraataque rápido tras un saque de esquina.",
+      "Buscar un pase filtrado a la espalda de los laterales."
+    ],
+    correct: 0, // A
+    exp: "El presentador compara al rey defensor con un defensa central (mencionando a Puyol, Ramos o Cubarsí) y concluye que, para marcar gol, conviene evitarlo rodeando por donde no estorba."
+  },
+  {
+    q: "En el primer ejemplo del vídeo, ¿cuáles se mencionan como las casillas críticas que aseguran el triunfo blanco?",
+    options: [
+      "b6, c6 y d6.",
+      "d5, e5 y f5.",
+      "c6, d6 y e6.",
+      "c7, d7 y e7."
+    ],
+    correct: 2, // C
+    exp: "En esa posición, ocupar cualquiera de las casillas críticas c6, d6 o e6 garantiza que el peón blanco terminará coronando."
+  },
+  {
+    q: "¿Qué expresión coloquial utiliza el autor para describir la acción de despejar y controlar el camino de avance del peón?",
+    options: [
+      "«Hacerle el tobogán al peón».",
+      "«Construir el puente de Lucena».",
+      "«Tender una alfombra de casillas».",
+      "«Abrir la autopista de coronación»."
+    ],
+    correct: 0, // A
+    exp: "El vídeo resalta que, una vez que el rey blanco ocupa la casilla clave y domina el frente, «ya le hemos hecho el tobogán al peón» para que avance sin oposición."
+  },
+  {
+    q: "¿Qué idea teórica de fondo se recalca sobre la relación entre el rodeo y los temas de finales anteriores?",
+    options: [
+      "Que el rodeo sustituye y hace obsoleta la regla del cuadrado.",
+      "Que al final todos los temas se articulan y se conjugan en la oposición.",
+      "Que la técnica del rodeo solo es válida si el rival omite el mejor movimiento.",
+      "Que la oposición pierde toda su utilidad cuando se alcanza la sexta fila."
+    ],
+    correct: 1, // B
+    exp: "Se subraya que todos los conceptos vistos se interrelacionan continuamente y convergen en el tema esencial de la oposición."
+  },
+  {
+    q: "En la posición de entrenamiento (segundo ejemplo), ¿por qué resulta lógica la jugada de rodeo por la izquierda (como Rd2)?",
+    options: [
+      "Porque por la izquierda el peón corona con jaque directo al rey rival.",
+      "Porque la columna derecha está completamente sellada por peones.",
+      "Porque dar la vuelta por la derecha provocaría el ahogado automático del blanco.",
+      "Porque por la derecha está el rey contrario, que podría ponernos en problemas si gana la oposición."
+    ],
+    correct: 3, // D
+    exp: "Conviene rodear por la izquierda porque en el flanco derecho el rey negro obstaculizaría el paso disputando la oposición."
+  },
+  {
+    q: "¿A qué histórico compositor de estudios y finales pertenece el tercer ejemplo analizado en el vídeo?",
+    options: [
+      "Alexey Troitsky.",
+      "André Chéron.",
+      "Rinaldo Bianchetti.",
+      "Richard Réti."
+    ],
+    correct: 2, // C
+    exp: "El tercer ejemplo del vídeo se presenta explícitamente como un estudio del compositor italiano Rinaldo Bianchetti."
+  },
+  {
+    q: "En el tercer ejemplo (estudio de Bianchetti), ¿en qué fila se encuentra inicialmente el peón blanco?",
+    options: [
+      "En la segunda fila.",
+      "En la tercera fila.",
+      "En la cuarta fila.",
+      "En la quinta fila."
+    ],
+    correct: 0, // A
+    exp: "El vídeo aclara expresamente que en este tercer caso el peón se halla en segunda fila y por tanto necesita que su rey alcance las casillas críticas correspondientes."
+  },
+  {
+    q: "En el primer ejemplo, tras llegar a Rd6 y responder las negras con Rd7, ¿qué elemento clave logran las blancas a continuación?",
+    options: [
+      "La coronación forzada del peón en la siguiente jugada.",
+      "Un jaque decisivo que expulsa al rey negro fuera del tablero.",
+      "Un ahogado deliberado para asegurar medio punto.",
+      "Ganar la oposición para asegurarse el acceso a una casilla clave."
+    ],
+    correct: 3, // D
+    exp: "Con la jugada Re6 las blancas toman la oposición directa frente a Rd7, forzando al rey negro a ceder el paso hacia una de las casillas críticas."
+  },
+  {
+    q: "En el estudio de Bianchetti, ¿cuál es la primera jugada del rey blanco destacada como la más simple siguiendo el rodeo?",
+    options: [
+      "Re1.",
+      "Rf2.",
+      "Rd2.",
+      "Rc3."
+    ],
+    correct: 1, // B
+    exp: "La jugada más sencilla y directa para emprender el rodeo sin chocar con el rey rival en el centro es Rf2."
+  },
+  {
+    q: "Una vez que el rey blanco consigue pisar una de las casillas críticas del peón, ¿cuál es el resultado teórico garantizado?",
+    options: [
+      "Tablas teóricas si el defensor mantiene la columna adyacente.",
+      "Tablas forzadas porque el rey negro puede provocar el ahogado.",
+      "Victoria forzada de las blancas, pues el peón terminará coronando.",
+      "Victoria solo si el peón consigue alcanzar la séptima fila con jaque."
+    ],
+    correct: 2, // C
+    exp: "Ocupar una de las casillas críticas asegura la victoria definitiva, ya que el peón coronará de manera imparable con el apoyo de su rey."
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+const quizContainer = document.getElementById('quiz-container');
+const resultContainer = document.getElementById('result-container');
+const progressBar = document.getElementById('progress-bar');
+const progressText = document.getElementById('progress-text');
+const scoreText = document.getElementById('score-text');
+
+function renderQuestion() {
+  answered = false;
+  const qData = questions[currentQuestion];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  const progressPct = ((currentQuestion) / questions.length) * 100;
+  progressBar.style.width = progressPct + '%';
+  progressText.textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+  scoreText.textContent = `Aciertos: ${score}`;
+
+  let optionsHtml = '';
+  qData.options.forEach((opt, idx) => {
+    optionsHtml += `
+      <button class="option-btn" onclick="selectOption(${idx})" id="opt-${idx}">
+        <span class="opt-letter">${letters[idx]})</span>
+        <span>${opt}</span>
+      </button>
+    `;
+  });
+
+  quizContainer.innerHTML = `
+    <div class="question-card active">
+      <div class="question-number">Pregunta ${currentQuestion + 1}</div>
+      <div class="question-text">${qData.q}</div>
+      <div class="options-list">
+        ${optionsHtml}
+      </div>
+      <div class="explanation-box" id="explanation-box">
+        <strong>Explicación:</strong> ${qData.exp}
+      </div>
+      <div class="next-btn-container" id="next-btn-box" style="display: none;">
+        <button class="action-btn" onclick="nextQuestion()">
+          ${currentQuestion === questions.length - 1 ? 'Ver resultado' : 'Siguiente pregunta'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function selectOption(index) {
+  if (answered) return;
+  answered = true;
+
+  const qData = questions[currentQuestion];
+  const allButtons = document.querySelectorAll('.option-btn');
+  allButtons.forEach(btn => btn.disabled = true);
+
+  const selectedBtn = document.getElementById(`opt-${index}`);
+  const correctBtn = document.getElementById(`opt-${qData.correct}`);
+  const explanationBox = document.getElementById('explanation-box');
+  const nextBtnBox = document.getElementById('next-btn-box');
+
+  if (index === qData.correct) {
+    selectedBtn.classList.add('correct');
+    score++;
+    scoreText.textContent = `Aciertos: ${score}`;
+  } else {
+    selectedBtn.classList.add('incorrect');
+    correctBtn.classList.add('correct');
+  }
+
+  explanationBox.style.display = 'block';
+  nextBtnBox.style.display = 'flex';
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  progressBar.style.width = '100%';
+  progressText.textContent = `Completado`;
+  scoreText.textContent = `Aciertos: ${score}`;
+
+  quizContainer.style.display = 'none';
+  resultContainer.style.display = 'block';
+
+  const percent = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+  document.getElementById('final-percent').textContent = `${percent}% de aciertos`;
+
+  let message = '';
+  if (score < 6) {
+    message = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+  } else if (score >= 6 && score <= 7) {
+    message = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+  } else if (score >= 8 && score <= 11) {
+    message = "¡Bastante bien! Tienes un buen dominio de la lección.";
+  } else if (score === 12) {
+    message = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+  }
+
+  document.getElementById('final-feedback').textContent = message;
+}
+
+function restartQuiz() {
+  currentQuestion = 0;
+  score = 0;
+  resultContainer.style.display = 'none';
+  quizContainer.style.display = 'block';
+  renderQuestion();
+}
+
+// Inicializar
+renderQuestion();
+</script>
+
+</body>
+</html>
