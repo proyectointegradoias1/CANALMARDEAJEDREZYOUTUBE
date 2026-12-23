@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario: El Rodeo en los Finales - MARdeAJEDREZ</title>
+  <style>
+    :root {
+      --bg-color: #12181f;
+      --card-bg: #1e2631;
+      --text-main: #f0f4f8;
+      --text-muted: #9aa8b9;
+      --accent-color: #00b4d8;
+      --correct-color: #2e7d32;
+      --wrong-color: #e65100;
+      --border-color: #2c3644;
+      --option-hover: #2a3545;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 20px 15px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--accent-color);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .progress-container {
+      max-width: 760px;
+      margin: 15px auto 0 auto;
+      background-color: #10141a;
+      border-radius: 8px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0077b6, #00b4d8);
+      transition: width 0.3s ease;
+    }
+
+    .stats-bar {
+      max-width: 760px;
+      margin: 10px auto 0 auto;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      padding: 0 5px;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 20px auto;
+      padding: 0 12px;
+    }
+
+    .quiz-card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .question-number {
+      background-color: rgba(0, 180, 216, 0.15);
+      color: var(--accent-color);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-right: 10px;
+      border: 1px solid rgba(0, 180, 216, 0.3);
+    }
+
+    .question-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .option-btn {
+      background-color: #171e27;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      background-color: var(--option-hover);
+      border-color: var(--accent-color);
+    }
+
+    .option-prefix {
+      font-weight: 700;
+      margin-right: 10px;
+      min-width: 24px;
+    }
+
+    .option-btn.correct {
+      background-color: var(--correct-color) !important;
+      border-color: var(--correct-color) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--wrong-color) !important;
+      border-color: var(--wrong-color) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .explanation-box {
+      margin-top: 15px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-left: 4px solid var(--accent-color);
+      font-size: 0.9rem;
+      color: var(--text-main);
+      display: none;
+    }
+
+    .explanation-box strong {
+      color: var(--accent-color);
+    }
+
+    .reset-container {
+      text-align: center;
+      margin: 30px 0;
+    }
+
+    .btn-reset {
+      background: linear-gradient(135deg, #0077b6, #00b4d8);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,180,216,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-reset:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,180,216,0.4);
+    }
+
+    #final-modal {
+      display: none;
+      background-color: var(--card-bg);
+      border: 2px solid var(--accent-color);
+      border-radius: 16px;
+      padding: 30px 20px;
+      text-align: center;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    .final-score {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent-color);
+      margin: 10px 0;
+    }
+
+    .final-percentage {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 15px;
+    }
+
+    .final-message {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: #ffffff;
+      margin-bottom: 20px;
+      padding: 0 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      margin-top: 40px;
+    }
+
+    footer span {
+      color: var(--accent-color);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Cuestionario: El Rodeo en los Finales</h1>
+    <p>MARdeAJEDREZ</p>
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="stats-bar">
+      <span id="progress-text">Responadidas: 0 / 12</span>
+      <span id="score-text">Aciertos: 0</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="final-modal">
+      <h2>¡Cuestionario Completado!</h2>
+      <div class="final-score" id="final-score-num">0 / 12</div>
+      <div class="final-percentage" id="final-percentage-num">0% de aciertos</div>
+      <p class="final-message" id="final-message-text"></p>
+      <button class="btn-reset" onclick="resetQuiz()">Volver a intentar</button>
+    </div>
+
+    <div id="questions-container"></div>
+
+    <div class="reset-container">
+      <button class="btn-reset" onclick="resetQuiz()">Reiniciar Cuestionario</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>Canal de YouTube: <span>MARdeAJEDREZ</span></p>
+  </footer>
+
+  <script>
+    const questionsData = [
+      {
+        id: 1,
+        question: "¿De qué siglo es el compositor Manuel Schiffer mencionado al comienzo del vídeo?",
+        options: [
+          "Del siglo XVIII",
+          "Del siglo XIX",
+          "Del siglo XX",
+          "Del siglo XVII"
+        ],
+        correct: 1, // B
+        explanation: "El ponente menciona explícitamente que Manuel Schiffer es un compositor ruso de finales del siglo XIX."
+      },
+      {
+        id: 2,
+        question: "Según se explica en la primera posición, ¿por qué el blanco decide rodear la defensa central?",
+        options: [
+          "Para evitar que el rival le 'quite el balón' y le impida coronar el peón.",
+          "Porque no le quedan más peones en el tablero.",
+          "Para forzar inmediatamente una posición de rey ahogado.",
+          "Porque la regla del cuadrado le obliga a cambiar de flanco."
+        ],
+        correct: 0, // A
+        explanation: "Se recurre a la metáfora futbolística de no enfrentar la defensa central directa para evitar perder la oportunidad de marcar (coronar)."
+      },
+      {
+        id: 3,
+        question: "En la primera posición analizada, ¿cuáles son las dos casillas críticas que busca custodiar el rey negro?",
+        options: [
+          "e6 y f6",
+          "d5 y e5",
+          "g6 y h6",
+          "a7 y b7"
+        ],
+        correct: 2, // C
+        explanation: "En el vídeo se indica que tanto g6 como h6 son las casillas críticas que el rey negro intenta tapar."
+      },
+      {
+        id: 4,
+        question: "Al avanzar el peón a la séptima fila en la primera posición, ¿qué situación debe evitar el blanco?",
+        options: [
+          "Perder la regla del triángulo",
+          "Dar jaque mate de forma prematura",
+          "Perder la oposición lateral",
+          "Entrar en rey ahogado ('entrar con happy')"
+        ],
+        correct: 3, // D
+        explanation: "El ponente enfatiza la necesidad de asegurarse de que al colocar el peón en 7.ª fila no se incurra en ahogado ('no entremos con happy')."
+      },
+      {
+        id: 5,
+        question: "¿De qué país es originario el segundo compositor citado en el vídeo ('heretina')?",
+        options: [
+          "Rusia",
+          "Chequia (compositor checo)",
+          "Alemania",
+          "Francia"
+        ],
+        correct: 1, // B
+        explanation: "El ponente comenta que no sabe bien la pronunciación de su nombre 'porque no soy checo', haciendo referencia a su origen."
+      },
+      {
+        id: 6,
+        question: "¿Qué se entiende en el vídeo por 'casillas críticas' cuando el peón está en tercera fila?",
+        options: [
+          "Casillas que, si las ocupa el rey atacante, garantizan ganar la partida y coronar el peón.",
+          "Casillas donde el peón puede ser capturado al paso.",
+          "Casillas en las que el rey defensor forzará siempre las tablas.",
+          "Las cuatro casillas del centro extendido del tablero."
+        ],
+        correct: 0, // A
+        explanation: "Se define casilla crítica como aquella que, al ser ocupada por el rey fuerte, asegura la coronación del peón."
+      },
+      {
+        id: 7,
+        question: "En la segunda posición, tras amenazar la casilla d5 desde c5, ¿qué tipo de oposición toma el blanco?",
+        options: [
+          "Oposición a distancia",
+          "Oposición diagonal pura",
+          "Oposición vertical o virtual",
+          "Oposición trasera"
+        ],
+        correct: 2, // C
+        explanation: "El texto del vídeo indica que se obtiene la 'oposición vertical o virtual', la cual puede convertirse en frontal o lateral según juegue el negro."
+      },
+      {
+        id: 8,
+        question: "En el segundo ejemplo, si el rey negro juega a b6, ¿qué técnica aplica el blanco para favorecer a su peón?",
+        options: [
+          "El salto de caballo",
+          "Construir un tobogán para el peón yendo al lado contrario",
+          "La jugada de espera de torre",
+          "La triangulación en la esquina"
+        ],
+        correct: 1, // B
+        explanation: "Al ir con el rey al lado opuesto del rey negro, el blanco va construyendo el 'tobogán' para el avance cómodo del peón."
+      },
+      {
+        id: 9,
+        question: "En la tercera posición, ¿cuál es el objetivo del avance de peones blancos en el flanco de rey?",
+        options: [
+          "Dar mate inmediato al rey negro en pocas jugadas.",
+          "Entregar los peones para buscar un ahogado táctico.",
+          "Alejar al rey negro lo máximo posible de los peones del flanco de dama.",
+          "Bloquear el peón negro de d4 para que no avance."
+        ],
+        correct: 2, // C
+        explanation: "El avance en el flanco de rey busca alejar al rey negro del área donde están los peones del flanco de dama."
+      },
+      {
+        id: 10,
+        question: "Durante el rodeo en la tercera posición, ¿qué norma debe respetar el rey blanco respecto al peón negro de d4?",
+        options: [
+          "No alejarse del cuadrado de dicho peón para controlar su avance.",
+          "Permanecer siempre en la misma columna del peón.",
+          "Moverse únicamente por casillas del mismo color que el peón.",
+          "Dar jaques continuos con los peones del flanco de rey."
+        ],
+        correct: 0, // A
+        explanation: "Se resalta la importancia de vigilar la regla del cuadrado para que el peón pasado negro de d4 nunca pueda coronar libremente."
+      },
+      {
+        id: 11,
+        question: "¿Qué papel desempeñan los peones del flanco de rey mientras el rey blanco realiza el rodeo?",
+        options: [
+          "Coronar de inmediato en la casilla f8.",
+          "Proteger al rey blanco ante posibles jaques.",
+          "Bloquear la columna h para evitar escapes.",
+          "Mantener al rey negro entretenido y apartado del centro de batalla."
+        ],
+        correct: 3, // D
+        explanation: "Los peones del flanco de rey mantienen al rey negro distraído lejos del lugar de acción principal."
+      },
+      {
+        id: 12,
+        question: "¿Con qué frase célebre de película del oeste resume el ponente la maniobra de captura y regreso del rey?",
+        options: [
+          "'El bueno, el feo y el malo'",
+          "'Por un puñado de dólares'",
+          "'Solo ante el peligro'",
+          "'Voy, lo mato y vuelvo'"
+        ],
+        correct: 3, // D
+        explanation: "El ponente cita expresamente la frase cinematográfica 'Voy, lo mato y vuelvo' para graficar la toma del peón y el retorno victorioso del rey."
+      }
+    ];
+
+    let answeredCount = 0;
+    let scoreCount = 0;
+    let userAnswers = new Array(questionsData.length).fill(null);
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      questionsData.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'quiz-card';
+        card.id = `question-card-${index}`;
+
+        const prefixes = ['A)', 'B)', 'C)', 'D)'];
+
+        card.innerHTML = `
+          <div class="question-header">
+            <span class="question-number">Pregunta ${index + 1} de ${questionsData.length}</span>
+          </div>
+          <div class="question-title">${q.question}</div>
+          <div class="options-grid">
+            ${q.options.map((opt, optIndex) => `
+              <button class="option-btn" id="opt-${index}-${optIndex}" onclick="selectOption(${index}, ${optIndex})">
+                <span class="option-prefix">${prefixes[optIndex]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="explanation-box" id="explanation-${index}">
+            <strong>Explicación:</strong> ${q.explanation}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function selectOption(qIndex, optIndex) {
+      if (userAnswers[qIndex] !== null) return; // Locked
+
+      userAnswers[qIndex] = optIndex;
+      answeredCount++;
+
+      const qData = questionsData[qIndex];
+      const isCorrect = (optIndex === qData.correct);
+
+      if (isCorrect) {
+        scoreCount++;
+      }
+
+      // Update UI for buttons
+      const selectedBtn = document.getElementById(`opt-${qIndex}-${optIndex}`);
+      if (isCorrect) {
+        selectedBtn.classList.add('correct');
+      } else {
+        selectedBtn.classList.add('wrong');
+        // Automatically highlight correct option in green
+        const correctBtn = document.getElementById(`opt-${qIndex}-${qData.correct}`);
+        correctBtn.classList.add('correct');
+      }
+
+      // Disable all options for this question
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`opt-${qIndex}-${i}`);
+        btn.classList.add('disabled');
+      }
+
+      // Show explanation
+      const expBox = document.getElementById(`explanation-${qIndex}`);
+      expBox.style.display = 'block';
+
+      updateStats();
+
+      // Check if all answered
+      if (answeredCount === questionsData.length) {
+        showFinalModal();
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('progress-text').innerText = `Respondidas: ${answeredCount} / ${questionsData.length}`;
+      document.getElementById('score-text').innerText = `Aciertos: ${scoreCount}`;
+
+      const percentage = (answeredCount / questionsData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${percentage}%`;
+    }
+
+    function showFinalModal() {
+      const modal = document.getElementById('final-modal');
+      const scoreNum = document.getElementById('final-score-num');
+      const percentageNum = document.getElementById('final-percentage-num');
+      const messageText = document.getElementById('final-message-text');
+
+      const pct = Math.round((scoreCount / questionsData.length) * 100);
+
+      scoreNum.innerText = `${scoreCount} / ${questionsData.length}`;
+      percentageNum.innerText = `${pct}% de aciertos`;
+
+      let message = "";
+      if (scoreCount < 6) {
+        message = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+      } else if (scoreCount >= 6 && scoreCount <= 7) {
+        message = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+      } else if (scoreCount >= 8 && scoreCount <= 11) {
+        message = "¡Bastante bien! Tienes un buen dominio de la lección.";
+      } else if (scoreCount === 12) {
+        message = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+      }
+
+      messageText.innerText = message;
+      modal.style.display = 'block';
+      modal.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      answeredCount = 0;
+      scoreCount = 0;
+      userAnswers = new Array(questionsData.length).fill(null);
+
+      document.getElementById('final-modal').style.display = 'none';
+      updateStats();
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize on load
+    window.onload = function() {
+      renderQuestions();
+      updateStats();
+    };
+  </script>
+</body>
+</html>
