@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Ajedrez: El Tema del Codeo - MARdeAJEDREZ</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --background: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #0f172a;
+            --text-muted: #475569;
+            --correct-color: #2e7d32;
+            --incorrect-color: #e65100;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-color);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .sticky-status {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-light);
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .question-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #f8fafc;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            width: 100%;
+            line-height: 1.3;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color) !important;
+            color: white !important;
+            border-color: var(--correct-color) !important;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-color) !important;
+            color: white !important;
+            border-color: var(--incorrect-color) !important;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 12px 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary-light);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        #final-panel {
+            display: none;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 2px solid var(--primary);
+            margin-bottom: 25px;
+        }
+
+        #final-panel h2 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .score-big {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-color);
+            margin: 15px 0;
+        }
+
+        .percentage {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .final-message {
+            font-size: 1rem;
+            line-height: 1.5;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--background);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .reset-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 20px 0;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            header h1 { font-size: 1.25rem; }
+            .question-title { font-size: 0.98rem; }
+            .option-btn { font-size: 0.88rem; padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Finales de Ajedrez: El Tema del "Codeo"</h1>
+        <p>Cuestionario Interactivo de Autoevaluación</p>
+    </header>
+
+    <div class="sticky-status">
+        <div class="status-header">
+            <span id="progress-text">Progreso: 0 / 12</span>
+            <span id="score-text">Aciertos: 0</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div id="final-panel">
+        <h2>Resultados del Test</h2>
+        <div class="score-big" id="final-score">0 / 12</div>
+        <div class="percentage" id="final-percentage">0% de aciertos</div>
+        <div class="final-message" id="final-message"></div>
+        <button class="reset-btn" onclick="resetQuiz()">Reiniciar Cuestionario</button>
+    </div>
+
+    <footer>
+        MARdeAJEDREZ
+    </footer>
+</div>
+
+<script>
+    const questionsData = [
+        {
+            question: "1. En la primera partida explicada en el vídeo (Lasker vs. Ahues), ¿cuál era el plan exacto que debían ejecutar las blancas para ganar la partida?",
+            options: [
+                "A) Avanzar el peón de a6 directamente sin mover el rey.",
+                "B) Capturar el peón de a7 y a continuación coronar su propio peón de a6.",
+                "C) Entregar el peón de a6 para llevar el rey blanco al flanco de rey.",
+                "D) Provocar un ahogado mediante la maniobra del rodeo."
+            ],
+            correct: 1,
+            explanation: "Las blancas debían capturar el peón de a7 y posteriormente coronar el peón de a6, pero realizando la maniobra precisa con el rey mediante el tema del codeo."
+        },
+        {
+            question: "2. Según la explicación didáctica del locutor, ¿a qué acción deportiva se asemeja el concepto del \"codeo\" en ajedrez?",
+            options: [
+                "A) A un jaque pastor rápido que busca rematar la partida en el inicio.",
+                "B) A una clavada absoluta de la que la pieza defensora no puede liberarse.",
+                "C) A la carga reglamentaria hombro con hombro entre un delantero y un defensa en fútbol.",
+                "D) A un rodeo amplio para expulsar al rey enemigo hacia el centro."
+            ],
+            correct: 2,
+            explanation: "El vídeo explica que el codeo es como los futbolistas cuando van delantero y defensa haciendo una carga reglamentaria hombro con hombro para no dejar pasar al rival."
+        },
+        {
+            question: "3. En el primer final analizado, ¿cuál es la denominada \"casilla salvadora\" para el rey negro tras la captura del peón de a7?",
+            options: [
+                "A) La casilla c8 (o c7).",
+                "B) La casilla f7.",
+                "C) La casilla a8.",
+                "D) La casilla e5."
+            ],
+            correct: 0,
+            explanation: "La casilla salvadora es c8 (o c7) porque si el rey negro se sitúa allí cuando el blanco toma en a7, le obstruye el paso y consigue las tablas."
+        },
+        {
+            question: "4. ¿Qué error cometieron las blancas en la partida jugada por Ahues para terminar dejando escapar la victoria?",
+            options: [
+                "A) Jugaron g3 en lugar de g4.",
+                "B) Jugaron b5 permitiendo la respuesta a5 del rival.",
+                "C) Olvidaron entrar en el cuadrado del peón del rival.",
+                "D) Jugaron Rey d6, permitiendo al rey negro realizar un \"rodeo\" hacia la casilla salvadora."
+            ],
+            correct: 3,
+            explanation: "En la partida, las blancas jugaron Rey d6 en vez de mantener el codeo, permitiendo al rey negro acercarse a la casilla salvadora mediante el tema del rodeo."
+        },
+        {
+            question: "5. En el segundo ejemplo se presenta un estudio compuesto por Cesare Damele. ¿Cómo es presentado este autor en el vídeo?",
+            options: [
+                "A) Como un campeón del mundo alemán de principios del siglo XX.",
+                "B) Como un compositor italiano del siglo XX.",
+                "C) Como un teórico ruso especialista en finales de rey y peones.",
+                "D) Como un gran maestro contemporáneo experto en la defensa siciliana."
+            ],
+            correct: 1,
+            explanation: "El locutor presenta explícitamente la posición como una obra compuesta por Cesare Damele, compositor italiano del siglo XX."
+        },
+        {
+            question: "6. En la posición de Cesare Damele (3 peones contra 3 peones), ¿qué recurso estratégico utilizan las blancas en primera instancia?",
+            options: [
+                "A) El tema del peón alejado, realizando la jugada b5.",
+                "B) La entrega de peón en c5 para buscar un jaque mate rápido.",
+                "C) El avance directo del peón de g3.",
+                "D) El sacrificio del peón de a5 para buscar la posición."
+            ],
+            correct: 0,
+            explanation: "Las blancas hacen uso en primera instancia del peón alejado jugando b5 para desorganizar la defensa de las negras."
+        },
+        {
+            question: "7. ¿Por qué razón afirma el locutor en el vídeo que el jaque es \"la jugada más restrictiva de todas\"?",
+            options: [
+                "A) Porque obliga a abandonar la partida de forma automática.",
+                "B) Porque impide mover cualquier peón durante el resto del final.",
+                "C) Porque cuando se da jaque \"el mundo se para\" y hay que defender obligatoriamente al rey.",
+                "D) Porque invalida el derecho a coger la oposición en el siguiente turno."
+            ],
+            correct: 2,
+            explanation: "En palabras del locutor, al dar un jaque el mundo se para porque es la jugada más restrictiva y exige defender al rey inmediatamente."
+        },
+        {
+            question: "8. En el estudio de Damele, si las negras responden con el avance a5 tras el movimiento b5 de las blancas, ¿qué ocurre?",
+            options: [
+                "A) Las negras ganan por la ventaja de velocidad de su peón de a.",
+                "B) El peón blanco de b6 avanza hacia b8 y las blancas detienen el peón negro entrando en su cuadrado.",
+                "C) La partida acaba inmediatamente en tablas por ahogado.",
+                "D) El rey blanco no consigue llegar a tiempo para frenar la coronación."
+            ],
+            correct: 1,
+            explanation: "Si a5, el peón b6 corre a b8. Si el rey negro intenta pararlo (ej. Rey c6 tras jaque), las blancas capturan e ingresan al cuadrado del peón a5 con Rey d4, ganando."
+        },
+        {
+            question: "9. En la posición de Adamson analizada en el vídeo, ¿cuál es la única jugada de peón que consigue la victoria para las blancas?",
+            options: [
+                "A) g4.",
+                "B) h4.",
+                "C) g3.",
+                "D) h5."
+            ],
+            correct: 2,
+            explanation: "La única jugada sutil y precisa que gana en esta posición de Adamson es g3."
+        },
+        {
+            question: "10. ¿Por qué motivo la jugada g4 falla y no consigue ganar en la posición de Adamson?",
+            options: [
+                "A) Porque permite un ahogado automático en g8.",
+                "B) Porque las negras capturan al paso inmediatamente.",
+                "C) Porque las blancas pierden su peón de h2 por un jaque a descubierto.",
+                "D) Porque priva al rey blanco de la casilla g4 que necesita para ganar y da espacio al rey negro."
+            ],
+            correct: 3,
+            explanation: "Al avanzar el peón a g4, el rey del bando fuerte no dispone de la casilla g4 que necesita para ganar y otorga más espacio al rey negro para lograr las tablas."
+        },
+        {
+            question: "11. Al rematar el final en la variante de Adamson, ¿qué peligro mortal advierte el locutor que debe evitarse?",
+            options: [
+                "A) No hacer por nada del mundo la jugada g6 si se ahoga al rey contrario.",
+                "B) No jugar jamás Rey g6 en ninguna posición.",
+                "C) Permitir que el rey negro ocupe la casilla c8.",
+                "D) Avanzar el peón de a6 en lugar de aproximar el rey."
+            ],
+            correct: 0,
+            explanation: "El locutor advierte que, si cambia el orden, no hay que hacer por nada del mundo la jugada g6 porque se ahogaría al rey contrario."
+        },
+        {
+            question: "12. Según la explicación general que ofrece el vídeo sobre los finales de ajedrez, ¿cómo se relacionan conceptos como el codeo, el rodeo, la oposición y el peón alejado?",
+            options: [
+                "A) Son temas incompatibles que jamás suceden en una misma partida.",
+                "B) Solo son aplicables cuando existen piezas mayores en el tablero.",
+                "C) Son conceptos teóricos prohibidos en los torneos FIDE.",
+                "D) Todos los temas de finales se interrelacionan entre sí de una manera u otra."
+            ],
+            correct: 3,
+            explanation: "El locutor destaca a lo largo del vídeo que todos los temas tácticos y estratégicos de los finales (codeo, rodeo, oposición, peón alejado) están interrelacionados."
+        }
+    ];
+
+    let currentAnswered = 0;
+    let score = 0;
+    const totalQuestions = questionsData.length;
+
+    function renderQuiz() {
+        const quizContainer = document.getElementById('quiz-container');
+        quizContainer.innerHTML = '';
+
+        questionsData.forEach((qData, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${qIndex}`;
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.textContent = qData.question;
+            card.appendChild(title);
+
+            const optionsList = document.createElement('div');
+            optionsList.className = 'options-list';
+
+            qData.options.forEach((optText, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.id = `btn-${qIndex}-${optIndex}`;
+                btn.textContent = optText;
+                btn.onclick = () => selectOption(qIndex, optIndex);
+                optionsList.appendChild(btn);
+            });
+
+            card.appendChild(optionsList);
+
+            const explanation = document.createElement('div');
+            explanation.className = 'explanation';
+            explanation.id = `exp-${qIndex}`;
+            explanation.textContent = qData.explanation;
+            card.appendChild(explanation);
+
+            quizContainer.appendChild(card);
+        });
+    }
+
+    function selectOption(qIndex, selectedIndex) {
+        const qData = questionsData[qIndex];
+        const correctIndex = qData.correct;
+
+        // Disable all buttons in this question
+        for (let i = 0; i < qData.options.length; i++) {
+            const btn = document.getElementById(`btn-${qIndex}-${i}`);
+            btn.disabled = true;
+        }
+
+        const selectedBtn = document.getElementById(`btn-${qIndex}-${selectedIndex}`);
+        const correctBtn = document.getElementById(`btn-${qIndex}-${correctIndex}`);
+        const expDiv = document.getElementById(`exp-${qIndex}`);
+
+        if (selectedIndex === correctIndex) {
+            selectedBtn.classList.add('correct');
+            score++;
+        } else {
+            selectedBtn.classList.add('incorrect');
+            correctBtn.classList.add('correct');
+            expDiv.classList.add('show');
+        }
+
+        currentAnswered++;
+        updateStatus();
+
+        if (currentAnswered === totalQuestions) {
+            showFinalResults();
+        }
+    }
+
+    function updateStatus() {
+        document.getElementById('progress-text').textContent = `Progreso: ${currentAnswered} / ${totalQuestions}`;
+        document.getElementById('score-text').textContent = `Aciertos: ${score}`;
+        const pct = (currentAnswered / totalQuestions) * 100;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+    }
+
+    function showFinalResults() {
+        const finalPanel = document.getElementById('final-panel');
+        const scoreElem = document.getElementById('final-score');
+        const pctElem = document.getElementById('final-percentage');
+        const msgElem = document.getElementById('final-message');
+
+        const pct = Math.round((score / totalQuestions) * 100);
+
+        scoreElem.textContent = `${score} / ${totalQuestions}`;
+        pctElem.textContent = `${pct}% de aciertos`;
+
+        let message = "";
+        if (score < 6) {
+            message = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+        } else if (score >= 6 && score <= 7) {
+            message = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+        } else if (score >= 8 && score <= 11) {
+            message = "¡Bastante bien! Tienes un buen dominio de la lección.";
+        } else if (score === 12) {
+            message = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+        }
+
+        msgElem.textContent = message;
+        finalPanel.style.display = 'block';
+
+        finalPanel.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+        currentAnswered = 0;
+        score = 0;
+        document.getElementById('final-panel').style.display = 'none';
+        updateStatus();
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize quiz on page load
+    renderQuiz();
+</script>
+
+</body>
+</html>
