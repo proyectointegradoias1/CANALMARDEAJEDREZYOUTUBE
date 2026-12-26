@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alfonso X el Sabio y el Libro de los Juegos - MARdeAJEDREZ</title>
+  <style>
+    :root {
+      --bg-color: #12181f;
+      --card-bg: #1e2630;
+      --card-border: #2e3a48;
+      --text-color: #e0e6ed;
+      --text-muted: #94a3b8;
+      --accent-gold: #d97706;
+      --accent-gold-hover: #b45309;
+      --correct-color: #2e7d32;
+      --correct-light: #1b471d;
+      --wrong-color: #e65100;
+      --wrong-light: #5c2200;
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      padding-top: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: #ffffff;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--accent-gold);
+      font-weight: 600;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Progress & Stats */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      background-color: var(--bg-color);
+      padding: 0.75rem 0;
+      z-index: 10;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background-color: var(--card-bg);
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      transition: width 0.3s ease;
+    }
+
+    .stats-flex {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Question Cards */
+    .quiz-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .question-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .question-number {
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .option-btn {
+      background-color: #26323f;
+      border: 1px solid #37474f;
+      color: var(--text-color);
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: #324152;
+      border-color: var(--accent-gold);
+    }
+
+    .option-letter {
+      background-color: #171e26;
+      color: var(--accent-gold);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    /* Button states */
+    .option-btn.correct {
+      background-color: var(--correct-light) !important;
+      border-color: var(--correct-color) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.correct .option-letter {
+      background-color: var(--correct-color) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--wrong-light) !important;
+      border-color: var(--wrong-color) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.wrong .option-letter {
+      background-color: var(--wrong-color) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    /* Explanation box */
+    .explanation {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      background-color: #16202c;
+      border-left: 4px solid var(--accent-gold);
+      font-size: 0.9rem;
+      color: #d1d5db;
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Results Screen */
+    .results-card {
+      background-color: var(--card-bg);
+      border: 2px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      margin-top: 2rem;
+      display: none;
+    }
+
+    .results-card.show {
+      display: block;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .results-score {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0.5rem 0;
+    }
+
+    .results-percentage {
+      font-size: 1.2rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .results-message {
+      font-size: 1rem;
+      color: var(--text-color);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+      padding: 0 0.5rem;
+    }
+
+    .btn-reset {
+      background-color: var(--accent-gold);
+      color: #ffffff;
+      border: none;
+      padding: 0.8rem 1.8rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--accent-gold-hover);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 3rem;
+      padding: 1.5rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      font-size: 1.1rem;
+      border-top: 1px solid var(--card-border);
+      width: 100%;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0.5rem;
+      }
+      header h1 {
+        font-size: 1.3rem;
+      }
+      .question-card {
+        padding: 1rem;
+      }
+      .option-btn {
+        padding: 0.7rem 0.8rem;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Alfonso X el Sabio y el Libro de los Juegos</h1>
+      <p>Cuestionario Interactivo</p>
+    </header>
+
+    <div class="sticky-header">
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="stats-flex">
+        <span id="progressText">Pregunta 0 de 12</span>
+        <span id="scoreText">Aciertos: 0</span>
+      </div>
+    </div>
+
+    <div class="quiz-container" id="quizContainer">
+      <!-- Questions rendered by JS -->
+    </div>
+
+    <div class="results-card" id="resultsCard">
+      <h2>Resultado Final</h2>
+      <div class="results-score" id="finalScore">0 / 12</div>
+      <div class="results-percentage" id="finalPercentage">0% de aciertos</div>
+      <p class="results-message" id="finalMessage"></p>
+      <button class="btn-reset" onclick="resetQuiz()">Reiniciar cuestionario</button>
+    </div>
+  </div>
+
+  <footer>
+    MARdeAJEDREZ
+  </footer>
+
+  <script>
+    const questionsData = [
+      {
+        id: 1,
+        question: "¿De qué reinos fue rey Alfonso X el Sabio y en qué año se terminó su emblemático libro de ajedrez?",
+        options: [
+          { letter: "A", text: "Fue rey de Castilla y León, y el libro se terminó en 1283." },
+          { letter: "B", text: "Fue rey de Aragón y Navarra, y el libro se terminó en 1383." },
+          { letter: "C", text: "Fue rey de Castilla y Granada, y el libro se terminó en 1252." },
+          { letter: "D", text: "Fue rey de León y Portugal, y el libro se terminó en 1284." }
+        ],
+        correct: "A",
+        explanation: "Alfonso X reinó en Castilla y León de 1252 a 1284. El 'Libro de ajedrez, dados y tablas' se concluyó en el año 1283."
+      },
+      {
+        id: 2,
+        question: "En el ajedrez medieval del libro, ¿cómo se desplazaba la 'alferza', antecesora de la dama?",
+        options: [
+          { letter: "A", text: "Avanzaba dos casillas en vertical u horizontal." },
+          { letter: "B", text: "Se movía por toda la diagonal sin límite de casillas." },
+          { letter: "C", text: "Solo avanzaba una casilla en diagonal." },
+          { letter: "D", text: "Saltaba dos casillas en diagonal." }
+        ],
+        correct: "C",
+        explanation: "La alferza solo podía avanzar una casilla en diagonal, lo que hacía que las partidas en la Edad Media fueran mucho más lentas que hoy."
+      },
+      {
+        id: 3,
+        question: "¿En qué dimensiones de tablero se jugaba 'el gran ajedrez' y qué piezas especiales incluía?",
+        options: [
+          { letter: "A", text: "Tablero de 10 por 10 casillas, con el dragón y el león." },
+          { letter: "B", text: "Tablero de 12 por 12 casillas, con la jirafa y el unicornio." },
+          { letter: "C", text: "Tablero de 8 por 8 casillas, con el elefante y el camello." },
+          { letter: "D", text: "Tablero de 14 por 14 casillas, con el grifo y el fénix." }
+        ],
+        correct: "B",
+        explanation: "'El gran ajedrez' se disputaba en un tablero extendido de 12 por 12 casillas e introducía piezas novedosas como la jirafa y el unicornio."
+      },
+      {
+        id: 4,
+        question: "¿Con qué elementos celestes o astronómicos se relacionaba el ajedrez astronómico del libro?",
+        options: [
+          { letter: "A", text: "Con las cuatro fases principales de la luna." },
+          { letter: "B", text: "Con las constelaciones polares del norte." },
+          { letter: "C", text: "Con los movimientos del sol y los eclipses." },
+          { letter: "D", text: "Con los signos del zodiaco." }
+        ],
+        correct: "D",
+        explanation: "El libro de Alfonso X describe una variante de ajedrez astronómico vinculada directamente con los signos del zodiaco."
+      },
+      {
+        id: 5,
+        question: "¿En qué idioma impulsó el rey Alfonso X que se redactara la cultura en su corte, además del uso del latín?",
+        options: [
+          { letter: "A", text: "En árabe dialectal." },
+          { letter: "B", text: "En castellano." },
+          { letter: "C", text: "En hebreo." },
+          { letter: "D", text: "En francés antiguo." }
+        ],
+        correct: "B",
+        explanation: "Alfonso X quiso expresamente que el conocimiento y la cultura se escribieran en castellano y no únicamente en latín."
+      },
+      {
+        id: 6,
+        question: "Según el relato inicial del libro entre el rey de la India y sus sabios, ¿qué juego combinaba tanto la inteligencia como la suerte?",
+        options: [
+          { letter: "A", text: "Las tablas." },
+          { letter: "B", text: "Los dados." },
+          { letter: "C", text: "El gran ajedrez." },
+          { letter: "D", text: "El ajedrez astronómico." }
+        ],
+        correct: "A",
+        explanation: "En la alegoría del libro, el ajedrez representaba la inteligencia ('seso'), los dados la suerte ('aventura'), y las tablas mezclaban ambas cosas."
+      },
+      {
+        id: 7,
+        question: "¿Cuál era la forma de mover del alfil en las reglas recogidas en el libro de Alfonso X?",
+        options: [
+          { letter: "A", text: "Avanzaba una sola casilla en línea recta." },
+          { letter: "B", text: "Se desplazaba como la torre actual por filas y columnas." },
+          { letter: "C", text: "Recorría toda la diagonal sin poder saltar piezas." },
+          { letter: "D", text: "Saltaba dos casillas en diagonal." }
+        ],
+        correct: "D",
+        explanation: "En el ajedrez medieval, el alfil no recorría la diagonal completa como en el ajedrez moderno, sino que saltaba exactamente dos casillas en diagonal."
+      },
+      {
+        id: 8,
+        question: "¿Dónde se conserva actualmente el manuscrito original del 'Libro de ajedrez, dados y tablas'?",
+        options: [
+          { letter: "A", text: "En la Biblioteca Nacional de España en Madrid." },
+          { letter: "B", text: "En la Catedral de Toledo." },
+          { letter: "C", text: "En la biblioteca del Monasterio de El Escorial." },
+          { letter: "D", text: "En el Archivo General de Indias de Sevilla." }
+        ],
+        correct: "C",
+        explanation: "Esta obra cumbre de los juegos medievales se custodia en la biblioteca del Monasterio de San Lorenzo de El Escorial."
+      },
+      {
+        id: 9,
+        question: "¿Cuántas miniaturas o ilustraciones contiene aproximadamente el libro y qué representan?",
+        options: [
+          { letter: "A", text: "Unas 150 miniaturas que muestran a diversas clases sociales (reyes, moros, judíos, monjes) jugando." },
+          { letter: "B", text: "Unas 50 miniaturas dedicadas exclusivamente a los reyes y a la nobleza." },
+          { letter: "C", text: "Unas 300 miniaturas centradas solo en batallas e historia militar de Castilla." },
+          { letter: "D", text: "Unas 500 miniaturas con esquemas geométricos sin figuras humanas." }
+        ],
+        correct: "A",
+        explanation: "El libro cuenta con unas 150 miniaturas donde aparecen reyes, damas, monjes, moros, judíos y gente del pueblo reunidos en torno al tablero."
+      },
+      {
+        id: 10,
+        question: "Ante la duda del rey indio sobre qué valía más en la vida, ¿qué juego nació de la defensa de la inteligencia ('el seso')?",
+        options: [
+          { letter: "A", text: "Los dados." },
+          { letter: "B", text: "Las tablas." },
+          { letter: "C", text: "El ajedrez de los cuatro tiempos." },
+          { letter: "D", text: "El ajedrez." }
+        ],
+        correct: "D",
+        explanation: "Uno de los sabios defendió el valor del 'seso' (inteligencia) y de esa postura nació el ajedrez."
+      },
+      {
+        id: 11,
+        question: "En la modalidad del 'ajedrez de los cuatro tiempos', ¿cuántas personas jugaban y de qué dependía el movimiento de las piezas?",
+        options: [
+          { letter: "A", text: "Jugaban dos personas y movían según la hora del día." },
+          { letter: "B", text: "Jugaban cuatro personas y movían según la posición de las estrellas." },
+          { letter: "C", text: "Jugaban cuatro personas y movían según el resultado de los dados." },
+          { letter: "D", text: "Jugaban ocho personas formadas en parejas sin tirar dados." }
+        ],
+        correct: "C",
+        explanation: "Jugaban cuatro personas (una por cada estación del año) y los movimientos venían determinados por las tiradas de dados."
+      },
+      {
+        id: 12,
+        question: "¿De qué fuente procedían muchos de los más de cien problemas con diagramas y soluciones incluidos en el libro?",
+        options: [
+          { letter: "A", text: "De antiguos tratados bizantinos." },
+          { letter: "B", text: "De libros árabes." },
+          { letter: "C", text: "De manuscritos de la antigua Roma." },
+          { letter: "D", text: "De inventos exclusivos del rey Alfonso X." }
+        ],
+        correct: "B",
+        explanation: "El libro contiene más de 100 problemas con sus diagramas y soluciones, muchos de los cuales fueron recopilados de libros árabes."
+      }
+    ];
+
+    let currentScore = 0;
+    let answeredCount = 0;
+    const totalQuestions = questionsData.length;
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = "";
+
+      questionsData.forEach((q, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${q.id}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.innerHTML = `<span class="question-number">${index + 1}.</span> <span>${q.question}</span>`;
+        card.appendChild(title);
+
+        const optionsGrid = document.createElement("div");
+        optionsGrid.className = "options-grid";
+        optionsGrid.id = `grid-${q.id}`;
+
+        q.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.setAttribute("data-letter", opt.letter);
+          btn.onclick = () => handleAnswer(q.id, opt.letter);
+          btn.innerHTML = `<span class="option-letter">${opt.letter}</span> <span>${opt.text}</span>`;
+          optionsGrid.appendChild(btn);
+        });
+
+        card.appendChild(optionsGrid);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${q.id}`;
+        exp.innerHTML = `<strong>Explicación:</strong> ${q.explanation}`;
+        card.appendChild(exp);
+
+        container.appendChild(card);
+      });
+
+      updateHeaderStats();
+    }
+
+    function handleAnswer(questionId, selectedLetter) {
+      const qData = questionsData.find(q => q.id === questionId);
+      const grid = document.getElementById(`grid-${questionId}`);
+      const buttons = grid.querySelectorAll(".option-btn");
+      const expBox = document.getElementById(`exp-${questionId}`);
+
+      // Lock buttons
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        const letter = btn.getAttribute("data-letter");
+        
+        if (letter === qData.correct) {
+          btn.classList.add("correct");
+        } else if (letter === selectedLetter && selectedLetter !== qData.correct) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      if (selectedLetter === qData.correct) {
+        currentScore++;
+      }
+
+      expBox.classList.add("show");
+      answeredCount++;
+      updateHeaderStats();
+
+      if (answeredCount === totalQuestions) {
+        showResults();
+      }
+    }
+
+    function updateHeaderStats() {
+      const progressPercent = (answeredCount / totalQuestions) * 100;
+      document.getElementById("progressBar").style.width = `${progressPercent}%`;
+      document.getElementById("progressText").textContent = `Pregunta ${answeredCount} de ${totalQuestions}`;
+      document.getElementById("scoreText").textContent = `Aciertos: ${currentScore}`;
+    }
+
+    function showResults() {
+      const resultsCard = document.getElementById("resultsCard");
+      const finalScore = document.getElementById("finalScore");
+      const finalPercentage = document.getElementById("finalPercentage");
+      const finalMessage = document.getElementById("finalMessage");
+
+      const percentage = Math.round((currentScore / totalQuestions) * 100);
+
+      finalScore.textContent = `${currentScore} / ${totalQuestions}`;
+      finalPercentage.textContent = `${percentage}% de aciertos`;
+
+      if (currentScore < 6) {
+        finalMessage.textContent = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+      } else if (currentScore >= 6 && currentScore <= 7) {
+        finalMessage.textContent = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+      } else if (currentScore >= 8 && currentScore <= 11) {
+        finalMessage.textContent = "¡Bastante bien! Tienes un buen dominio de la lección.";
+      } else if (currentScore === 12) {
+        finalMessage.textContent = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+      }
+
+      resultsCard.classList.add("show");
+      resultsCard.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetQuiz() {
+      currentScore = 0;
+      answeredCount = 0;
+      document.getElementById("resultsCard").classList.remove("show");
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Initialize on load
+    document.addEventListener("DOMContentLoaded", renderQuiz);
+  </script>
+</body>
+</html>
