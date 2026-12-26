@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario: El Codeo en los Finales de Ajedrez - MARdeAJEDREZ</title>
+  <style>
+    :root {
+      --primary-color: #1b5e20;
+      --primary-light: #4c8c4a;
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --text-color: #212121;
+      --correct-color: #2e7d32;
+      --incorrect-color: #e65100;
+      --border-radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      align-items: center;
+      padding: 15px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 800px;
+      text-align: center;
+      padding: 20px 10px;
+      background-color: var(--primary-color);
+      color: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      flex-grow: 1;
+    }
+
+    .progress-container {
+      background-color: #e0e0e0;
+      border-radius: 20px;
+      height: 14px;
+      width: 100%;
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      background-color: var(--primary-light);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      color: #424242;
+    }
+
+    .question-card {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      border: 1px solid #e0e0e0;
+    }
+
+    .question-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      line-height: 1.4;
+      color: #000000;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background-color: #fafafa;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px 15px;
+      text-align: left;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      color: var(--text-color);
+      width: 100%;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: #f0f0f0;
+      border-color: #bbb;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background-color: #e8f5e9 !important;
+      border-color: var(--correct-color) !important;
+      color: var(--correct-color) !important;
+      font-weight: bold;
+    }
+
+    .option-btn.incorrect {
+      background-color: #fff3e0 !important;
+      border-color: var(--incorrect-color) !important;
+      color: var(--incorrect-color) !important;
+      font-weight: bold;
+    }
+
+    .explanation {
+      margin-top: 15px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background-color: #f5f5f5;
+      border-left: 4px solid var(--primary-color);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .results-card {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      display: none;
+      margin-bottom: 20px;
+    }
+
+    .results-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      color: var(--primary-color);
+    }
+
+    .score-big {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin: 15px 0;
+      color: #111;
+    }
+
+    .feedback-msg {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .btn-reset {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--primary-light);
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 15px;
+      text-align: center;
+      font-weight: bold;
+      color: #666;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.25rem;
+      }
+      .question-card {
+        padding: 15px;
+      }
+      .option-btn {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Finalización del Tema del Codeo</h1>
+    <p>Cuestionario Interactivo de Ajedrez</p>
+  </header>
+
+  <div class="container">
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="status-bar">
+      <span id="question-count">Pregunta 0 de 12</span>
+      <span id="score-count">Aciertos: 0</span>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div class="results-card" id="results-card">
+      <h2>Resultado del Test</h2>
+      <div class="score-big" id="final-score">0 / 12</div>
+      <p class="feedback-msg" id="feedback-msg"></p>
+      <button class="btn-reset" onclick="initQuiz()">Volver a intentarlo</button>
+    </div>
+  </div>
+
+  <footer>
+    MARdeAJEDREZ
+  </footer>
+
+  <script>
+    const quizData = [
+      {
+        question: "1. En la primera posición del vídeo (Moravec), ¿cuál es la mejor jugada para las negras para intentar complicar la partida?",
+        options: [
+          "Jugar h3 para intentar convertir el peón en un peón de torre (h)",
+          "Avanzar inmediatamente el rey a d7 sin mover ningún peón",
+          "Sacrificar el peón de h4 para activar su rey por el flanco de dama",
+          "Jugar g3 para bloquear el avance del peón blanco"
+        ],
+        correct: 0,
+        explanation: "La mejor opción de las negras es jugar h3 para transformar su peón en uno de la columna h (peón de torre), el cual exige más precisión para coronar."
+      },
+      {
+        question: "2. En la primera posición, si las negras juegan Rd7 en lugar de h3 y luego avanzan el peón, ¿con qué pieza/peón deben capturar las blancas y por qué?",
+        options: [
+          "De peón, para mantener una estructura de peones ligados en el centro",
+          "De rey, porque si comen de peón transforman su peón en uno de torre (h) y perderían el codeo",
+          "De rey, únicamente para dar jaque al rey negro en la casilla d7",
+          "De peón, para obligar al rey negro a retirarse a la octava fila"
+        ],
+        correct: 1,
+        explanation: "Hay que comer de rey. Si las blancas comen de peón, convierten su peón en uno de torre (h) y, al haber retrocedido el rey, pierden el codeo permitiendo que el rey negro alcance la casilla salvadora."
+      },
+      {
+        question: "3. ¿Cuál es la amenaza principal del rey negro que las blancas deben impedir prioritariamente mediante el codeo?",
+        options: [
+          "Capturar el peón blanco de la columna a",
+          "Dar jaque continuo al rey blanco",
+          "Meterse en la casilla salvadora del rincón para evitar la coronación",
+          "Crear un peón pasado protegido en la columna f"
+        ],
+        correct: 2,
+        explanation: "La amenaza principal de las negras es buscar el rincón (casilla salvadora) para bloquear la coronación del peón, por lo que el objetivo principal del rey blanco es impedírselo mediante el codeo."
+      },
+      {
+        question: "4. ¿Qué principio práctico sobre los finales de peones se enfatiza durante el primer estudio?",
+        options: [
+          "Avanzar los peones lo más rápido posible sin importar la casilla del rey enemigo",
+          "Buscar siempre coronar de torre antes que de dama para evitar el ahogado",
+          "Buscar el cambio de peones inmediatamente para simplificar el tablero",
+          "No tener prisa en avanzar los peones y priorizar el impedir la amenaza del rival"
+        ],
+        correct: 3,
+        explanation: "En el vídeo se aconseja expresamente no tener prisa en avanzar los peones; primero hay que neutralizar la amenaza del rival (llegar al rincón)."
+      },
+      {
+        question: "5. En el estudio de Cúbbel, ¿cuál es la primera acción que realizan las blancas con su rey?",
+        options: [
+          "Acercar el rey a la defensa de su peón y al mismo tiempo atacar el peón negro de h4",
+          "Trasladar el rey al flanco de dama para capturar peones débiles",
+          "Avanzar el peón de g a g8 directamente sin mover el rey",
+          "Retroceder el rey a la primera fila para asegurar su propia casilla salvadora"
+        ],
+        correct: 0,
+        explanation: "El primer paso en el estudio de Cúbbel es acercar el rey blanco para defender su peón de h3 y, al mismo tiempo, presionar al peón negro de h4."
+      },
+      {
+        question: "6. En el estudio de Cúbbel, ¿cómo define el profesor la relación entre la oposición y el codeo?",
+        options: [
+          "Que son conceptos totalmente opuestos que no deben combinarse jamás",
+          "Que la oposición es también una forma o manera de codeo",
+          "Que el codeo solo se aplica si no existe la oposición en el tablero",
+          "Que la oposición solo la pueden aplicar las piezas negras"
+        ],
+        correct: 1,
+        explanation: "El ponente menciona explícitamente que la oposición también nos sirve de codeo, ya que la oposición es, en definitiva, una manera de aplicar el codeo."
+      },
+      {
+        question: "7. En el estudio de Cúbbel, ¿cuál es la jugada más sencilla y recomendada por el profesor para evitar complicaciones?",
+        options: [
+          "Avanzar el peón directamente a c6",
+          "Mover el rey a la casilla f8",
+          "Colocar el rey en g7 para que el peón avance libremente a coronar",
+          "Llevar el rey a e6 para realizar un doble ataque"
+        ],
+        correct: 2,
+        explanation: "Colocar el rey en g7 es la jugada más sencilla y directa para despejar el camino del peón hacia la coronación sin asumir ningún riesgo."
+      },
+      {
+        question: "8. En el último estudio de la lección, ¿por qué la jugada instintiva Rey d5 (Rd5) es un error que no logra ganar la partida?",
+        options: [
+          "Porque el rey negro abandona el tablero inmediatamente",
+          "Porque permite al rey negro ahogarse en la casilla h8",
+          "Porque tras Rd5 el peón blanco de f2 queda clavado indefinidamente",
+          "Porque el rey negro contraataca con Rd4 y logra capturar el peón blanco de f2"
+        ],
+        correct: 3,
+        explanation: "Aunque Rd5 parece natural por coger la oposición, permite el contraataque negro con Rd4. Si las blancas van a por el peón de g6, las negras capturan en f2 imposibilitando la victoria blanca."
+      },
+      {
+        question: "9. ¿Cuál es la jugada sutil y correcta con el rey blanco en el último estudio para asegurar la victoria?",
+        options: [
+          "Rey d4 (Rd4)",
+          "Rey d5 (Rd5)",
+          "Rey e6 (Re6)",
+          "Rey c3 (Rc3)"
+        ],
+        correct: 0,
+        explanation: "La jugada sutil es Rd4. Evita que el rey negro tenga la casilla d4 para contraatacar y permite a las blancas mantener el control del final."
+      },
+      {
+        question: "10. Tras realizar la jugada sutil de rey en el último estudio, ¿qué movimiento de peón blanco desbarata el plan de las negras?",
+        options: [
+          "f3",
+          "f4",
+          "g5",
+          "h4"
+        ],
+        correct: 1,
+        explanation: "Tras Rd4, la jugada f4 consolida la posición blanca, manteniendo la oposición y alejando al rey negro de cualquier posibilidad de contraataque."
+      },
+      {
+        question: "11. Si en el último estudio las negras responden con Re4 tras Rd4, ¿cuál es la respuesta ganadora de las blancas mencionada en el vídeo?",
+        options: [
+          "Rf3",
+          "Re5",
+          "Rf5",
+          "f5"
+        ],
+        correct: 2,
+        explanation: "Si el rey negro intenta subir a e4, las blancas responden Rf5, garantizando que el peón avance imparable hacia la coronación."
+      },
+      {
+        question: "12. A lo largo de todo el vídeo, ¿cuál es la recomendación general que hace el profesor para jugar los finales?",
+        options: [
+          "Arriesgar al máximo buscando los mates más espectaculares",
+          "Calcular siempre líneas de más de 15 jugadas antes de mover el rey",
+          "Memorizar únicamente las casillas salvadoras de los peones de torre",
+          "Intentar jugar de la manera más sencilla posible sin complicarse el cálculo"
+        ],
+        correct: 3,
+        explanation: "El profesor insiste repetidamente en que, cuando se vea una forma clara y sencilla de ganar sin problemas, se elija siempre la variante más simple para evitar errores de cálculo."
+      }
+    ];
+
+    let currentAnswers = Array(quizData.length).fill(null);
+    let score = 0;
+    let answeredCount = 0;
+
+    function initQuiz() {
+      currentAnswers = Array(quizData.length).fill(null);
+      score = 0;
+      answeredCount = 0;
+
+      document.getElementById('results-card').style.display = 'none';
+      document.getElementById('quiz-container').style.display = 'block';
+
+      const quizContainer = document.getElementById('quiz-container');
+      quizContainer.innerHTML = '';
+
+      quizData.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${qIndex}`;
+
+        const questionTitle = document.createElement('h3');
+        questionTitle.textContent = q.question;
+        card.appendChild(questionTitle);
+
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options';
+
+        q.options.forEach((optText, oIndex) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.id = `q${qIndex}-opt${oIndex}`;
+          
+          const prefix = String.fromCharCode(65 + oIndex) + ') ';
+          btn.textContent = prefix + optText;
+          
+          btn.onclick = () => handleSelectOption(qIndex, oIndex);
+          optionsDiv.appendChild(btn);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const expDiv = document.createElement('div');
+        expDiv.className = 'explanation';
+        expDiv.id = `exp-${qIndex}`;
+        expDiv.innerHTML = `<strong>Explicación:</strong> ${q.explanation}`;
+        card.appendChild(expDiv);
+
+        quizContainer.appendChild(card);
+      });
+
+      updateStatus();
+    }
+
+    function handleSelectOption(qIndex, selectedIndex) {
+      if (currentAnswers[qIndex] !== null) return; // Bloqueada
+
+      currentAnswers[qIndex] = selectedIndex;
+      answeredCount++;
+
+      const isCorrect = selectedIndex === quizData[qIndex].correct;
+      if (isCorrect) {
+        score++;
+      }
+
+      // Deshabilitar todos los botones de esta pregunta
+      quizData[qIndex].options.forEach((_, oIndex) => {
+        const btn = document.getElementById(`q${qIndex}-opt${oIndex}`);
+        btn.disabled = true;
+      });
+
+      const selectedBtn = document.getElementById(`q${qIndex}-opt${selectedIndex}`);
+      const correctBtn = document.getElementById(`q${qIndex}-opt${quizData[qIndex].correct}`);
+      const expDiv = document.getElementById(`exp-${qIndex}`);
+
+      if (isCorrect) {
+        selectedBtn.classList.add('correct');
+      } else {
+        selectedBtn.classList.add('incorrect');
+        correctBtn.classList.add('correct');
+        expDiv.classList.add('show');
+      }
+
+      updateStatus();
+
+      if (answeredCount === quizData.length) {
+        setTimeout(showFinalResults, 600);
+      }
+    }
+
+    function updateStatus() {
+      const progressPercent = (answeredCount / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+      document.getElementById('question-count').textContent = `Pregunta ${answeredCount} de ${quizData.length}`;
+      document.getElementById('score-count').textContent = `Aciertos: ${score}`;
+    }
+
+    function showFinalResults() {
+      document.getElementById('quiz-container').style.display = 'none';
+      const resultsCard = document.getElementById('results-card');
+      resultsCard.style.display = 'block';
+
+      document.getElementById('final-score').textContent = `${score} / ${quizData.length}`;
+
+      const feedbackEl = document.getElementById('feedback-msg');
+      if (score < 6) {
+        feedbackEl.textContent = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+      } else if (score >= 6 && score <= 7) {
+        feedbackEl.textContent = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+      } else if (score >= 8 && score <= 11) {
+        feedbackEl.textContent = "¡Bastante bien! Tienes un buen dominio de la lección.";
+      } else if (score === 12) {
+        feedbackEl.textContent = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicializar al cargar
+    window.onload = initQuiz;
+  </script>
+</body>
+</html>
