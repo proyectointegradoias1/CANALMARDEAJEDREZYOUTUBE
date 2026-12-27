@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario: Ruy López de Segura - MARdeAJEDREZ</title>
+  <style>
+    :root {
+      --primary-color: #1b5e20;
+      --secondary-color: #2e7d32;
+      --wrong-color: #e65100;
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --text-color: #2c3e50;
+      --border-radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      padding: 20px 10px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 15px;
+    }
+
+    header h1 {
+      color: var(--primary-color);
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+    }
+
+    header h2 {
+      font-size: 1.1rem;
+      color: #555;
+      font-weight: 400;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      background: var(--card-bg);
+      padding: 10px 0;
+      z-index: 100;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      background-color: #e0e0e0;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--secondary-color);
+      transition: width 0.3s ease;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    .question-card {
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .question-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--primary-color);
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background-color: #ffffff;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      padding: 12px 15px;
+      text-align: left;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      color: #333;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: #f0f4f1;
+      border-color: var(--secondary-color);
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .option-btn.correct {
+      background-color: var(--secondary-color) !important;
+      color: white !important;
+      border-color: var(--secondary-color) !important;
+    }
+
+    .option-btn.wrong {
+      background-color: var(--wrong-color) !important;
+      color: white !important;
+      border-color: var(--wrong-color) !important;
+    }
+
+    .explanation {
+      margin-top: 15px;
+      padding: 12px 15px;
+      background-color: #e8f5e9;
+      border-left: 4px solid var(--secondary-color);
+      border-radius: 4px;
+      font-size: 0.93rem;
+      display: none;
+      color: #1b5e20;
+    }
+
+    .explanation.visible {
+      display: block;
+    }
+
+    #final-panel {
+      display: none;
+      text-align: center;
+      padding: 30px 15px;
+      background: #f9f9f9;
+      border-radius: var(--border-radius);
+      border: 2px solid var(--secondary-color);
+      margin-top: 25px;
+    }
+
+    #final-panel h2 {
+      color: var(--primary-color);
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .score-display {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: var(--secondary-color);
+      margin: 15px 0;
+    }
+
+    .feedback-message {
+      font-size: 1.1rem;
+      margin-bottom: 25px;
+      color: #333;
+      padding: 0 10px;
+    }
+
+    .reset-btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      background-color: #123e15;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 15px;
+      border-top: 1px solid #e0e0e0;
+      font-weight: bold;
+      color: var(--primary-color);
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 15px;
+      }
+      header h1 {
+        font-size: 1.4rem;
+      }
+      .question-title {
+        font-size: 1rem;
+      }
+      .option-btn {
+        font-size: 0.9rem;
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Ruy López de Segura: El Clérigo de Zafra</h1>
+      <h2>Cuestionario interactivo sobre el primer gran maestro de la historia</h2>
+    </header>
+
+    <div class="sticky-header">
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="stats">
+        <span id="progress-text">Pregunta 0 de 12</span>
+        <span id="score-text">Aciertos: 0</span>
+      </div>
+    </div>
+
+    <div id="quiz-container">
+      <!-- Preguntas generadas por JS -->
+    </div>
+
+    <div id="final-panel">
+      <h2>¡Cuestionario Completado!</h2>
+      <div class="score-display" id="final-score">0 / 12 (0%)</div>
+      <p class="feedback-message" id="final-message"></p>
+      <button class="reset-btn" onclick="resetQuiz()">Reiniciar Cuestionario</button>
+    </div>
+
+    <footer>
+      MARdeAJEDREZ
+    </footer>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "1. ¿En qué localidad y provincia nació Ruy López hacia el año 1530?",
+        options: [
+          "A) Zafra (Badajoz)",
+          "B) Alcalá de Henares (Madrid)",
+          "C) Salamanca",
+          "D) Medina del Campo (Valladolid)"
+        ],
+        correct: 0,
+        explanation: "Ruy López de Segura nació en Zafra (Badajoz) hacia el año 1530 en el seno de una familia de mercaderes acomodados."
+      },
+      {
+        question: "2. Además de sacerdote y ajedrecista, ¿qué obra académica escribió Ruy López según el vídeo?",
+        options: [
+          "A) Un tratado de botánica médica",
+          "B) Un manual de historia de España",
+          "C) Un tratado de gramática latina",
+          "D) Un compendio de teología"
+        ],
+        correct: 2,
+        explanation: "Ruy López era un hombre de letras y humanista; además de ajedrez, escribió un tratado de gramática latina hacia 1560."
+      },
+      {
+        question: "3. ¿Qué apodo recibía Ruy López durante su infancia debido a su gran habilidad jugando al ajedrez?",
+        options: [
+          "A) El sabio de Salamanca",
+          "B) El niño de Zafra",
+          "C) El maestro de Extremadura",
+          "D) El clérigo de oro"
+        ],
+        correct: 1,
+        explanation: "Desde muy pequeño jugaba tan bien al ajedrez que era conocido popularmente como 'el niño de Zafra'."
+      },
+      {
+        question: "4. En 1560, Ruy López viajó a Roma llamado por el papa Pío IV. ¿Qué libro analizó a fondo durante esa estancia?",
+        options: [
+          "A) El manual del portugués Damiano",
+          "B) El tratado de Lucena",
+          "C) El código de Alfonso X el Sabio",
+          "D) El manuscrito de Paolo Boi"
+        ],
+        correct: 0,
+        explanation: "En Roma estudió a fondo el libro del portugués Damiano, el manual de ajedrez más leído en aquella época."
+      },
+      {
+        question: "5. Según enseñó Ruy López, ¿por qué la jugada 2...f6 (Defensa Damiano) es una mala decisión para las negras?",
+        options: [
+          "A) Porque regala un peón de forma directa en la casilla e5",
+          "B) Porque impide el enroque corto en las siguientes jugadas",
+          "C) Porque debilita la posición del rey y retrasa el desarrollo de las piezas",
+          "D) Porque bloquea la salida de la torre de rey"
+        ],
+        correct: 2,
+        explanation: "Ruy López enseñó que 2...f6 es una mala jugada porque debilita la posición del rey y retrasa el desarrollo, recordando que primero hay que sacar las piezas."
+      },
+      {
+        question: "6. ¿En qué ciudad publicó Ruy López en 1561 su célebre obra 'Libro de la invención liberal y arte del juego del axedrez'?",
+        options: [
+          "A) Salamanca",
+          "B) Roma",
+          "C) Lima",
+          "D) Alcalá de Henares"
+        ],
+        correct: 3,
+        explanation: "En 1561 publicó en Alcalá de Henares su gran obra, la cual se tradujo y leyó por toda Europa y explicaba reglas como la captura al paso."
+      },
+      {
+        question: "7. ¿Qué curioso consejo práctico daba Ruy López en su libro para incomodar al rival durante las partidas?",
+        options: [
+          "A) Poner la vela de forma que la luz molestara al rival",
+          "B) Mover las piezas con excesiva rapidez para ponerlo nervioso",
+          "C) Hablar en latín durante el desarrollo del juego",
+          "D) Golpear la mesa al capturar una pieza importante"
+        ],
+        correct: 0,
+        explanation: "En su libro daba consejos curiosos como colocar la vela de modo que la luz molestara a la vista del oponente y no a uno mismo."
+      },
+      {
+        question: "8. Según la tradición mencionada en el vídeo, ¿qué regalo le hizo el rey Felipe II a Ruy López?",
+        options: [
+          "A) Una corona de plata con motivos de ajedrez",
+          "B) Una cadena de oro con una torre de ajedrez",
+          "C) Un tablero de ajedrez tallado en marfil",
+          "D) Una villa cerca de la Universidad de Salamanca"
+        ],
+        correct: 1,
+        explanation: "El rey Felipe II lo admiraba y, según la tradición, le regaló una cadena de oro con una torre de ajedrez."
+      },
+      {
+        question: "9. Con respecto a la relación de Ruy López con Felipe II, ¿qué aclara expresamente el vídeo?",
+        options: [
+          "A) Que nunca llegaron a conocerse en persona",
+          "B) Que el rey le nombró Gran Maestro oficial del reino",
+          "C) Que no está comprobado que fuera su confesor",
+          "D) Que jugaban una partida diaria por carta desde Roma"
+        ],
+        correct: 2,
+        explanation: "El vídeo aclara que, aunque algunos autores dicen que era confesor de Felipe II, ese dato no está contrastado ni comprobado."
+      },
+      {
+        question: "10. ¿A qué ciudad de América viajó Ruy López hacia el año 1570 para visitar a su hermano Alonso?",
+        options: [
+          "A) La Habana",
+          "B) Ciudad de México",
+          "C) Santo Domingo",
+          "D) Lima"
+        ],
+        correct: 3,
+        explanation: "Hacia 1570 Ruy López viajó a Lima (Perú), donde vivía su hermano Alonso."
+      },
+      {
+        question: "11. Aunque la jugada 3.Ab5 ya aparecía en la obra de Lucena, ¿por qué se le atribuye la Apertura Española a Ruy López?",
+        options: [
+          "A) Porque fue el primero en jugarla en la corte de Roma",
+          "B) Porque fue quien la estudió a fondo y la hizo popular",
+          "C) Porque prohibió el uso de otras aperturas en sus tratados",
+          "D) Porque inventó el movimiento del alfil en diagonal"
+        ],
+        correct: 1,
+        explanation: "Aunque 3.Ab5 ya aparecía en Lucena, fue Ruy López quien la estudió a fondo y la popularizó en multitud de enfrentamientos."
+      },
+      {
+        question: "12. En el vídeo se señala que Ruy López fue también un precursor en una modalidad particular de ajedrez. ¿De cuál se trata?",
+        options: [
+          "A) El ajedrez rápido con límite de tiempo",
+          "B) El ajedrez por correspondencia entre países",
+          "C) Las partidas en equipo o simultáneas",
+          "D) Las partidas a ciegas"
+        ],
+        correct: 3,
+        explanation: "El vídeo destaca que Ruy López fue también uno de los pioneros y precursores en la práctica de partidas a ciegas."
+      }
+    ];
+
+    let score = 0;
+    let answeredCount = 0;
+
+    function renderQuiz() {
+      const quizContainer = document.getElementById('quiz-container');
+      quizContainer.innerHTML = '';
+
+      questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-card-${index}`;
+
+        const title = document.createElement('div');
+        title.className = 'question-title';
+        title.innerText = q.question;
+        card.appendChild(title);
+
+        const optionsContainer = document.createElement('div');
+        optionsContainer.className = 'options';
+
+        q.options.forEach((opt, optIndex) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.innerText = opt;
+          btn.onclick = () => selectOption(index, optIndex);
+          optionsContainer.appendChild(btn);
+        });
+
+        card.appendChild(optionsContainer);
+
+        const exp = document.createElement('div');
+        exp.className = 'explanation';
+        exp.id = `exp-${index}`;
+        exp.innerText = q.explanation;
+        card.appendChild(exp);
+
+        quizContainer.appendChild(card);
+      });
+    }
+
+    function selectOption(qIndex, selectedOptIndex) {
+      const card = document.getElementById(`q-card-${qIndex}`);
+      const buttons = card.querySelectorAll('.option-btn');
+      const qData = questions[qIndex];
+
+      // Deshabilitar todos los botones de la pregunta
+      buttons.forEach(btn => btn.disabled = true);
+
+      // Comprobar respuesta
+      if (selectedOptIndex === qData.correct) {
+        buttons[selectedOptIndex].classList.add('correct');
+        score++;
+      } else {
+        buttons[selectedOptIndex].classList.add('wrong');
+        buttons[qData.correct].classList.add('correct');
+      }
+
+      // Mostrar explicación
+      const exp = document.getElementById(`exp-${qIndex}`);
+      exp.classList.add('visible');
+
+      answeredCount++;
+      updateStats();
+
+      // Si ha respondido todas, mostrar resultado final
+      if (answeredCount === questions.length) {
+        showFinalPanel();
+      }
+    }
+
+    function updateStats() {
+      const percentage = (answeredCount / questions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${percentage}%`;
+      document.getElementById('progress-text').innerText = `Pregunta ${answeredCount} de ${questions.length}`;
+      document.getElementById('score-text').innerText = `Aciertos: ${score}`;
+    }
+
+    function showFinalPanel() {
+      const finalPanel = document.getElementById('final-panel');
+      const finalScore = document.getElementById('final-score');
+      const finalMessage = document.getElementById('final-message');
+
+      const pct = Math.round((score / questions.length) * 100);
+      finalScore.innerText = `${score} / ${questions.length} (${pct}%)`;
+
+      let message = "";
+      if (score < 6) {
+        message = "Necesitas mejorar. Lo ideal sería volver a ver el vídeo con tranquilidad e intentarlo de nuevo.";
+      } else if (score >= 6 && score <= 7) {
+        message = "¡Bien! Has captado las ideas básicas, aunque te convendría repasar para afianzar conceptos.";
+      } else if (score >= 8 && score <= 11) {
+        message = "¡Bastante bien! Tienes un buen dominio de la lección.";
+      } else if (score === 12) {
+        message = "¡Estupendo! Has estado pendiente del vídeo y has respondido todas las preguntas correctamente.";
+      }
+
+      finalMessage.innerText = message;
+      finalPanel.style.display = 'block';
+      finalPanel.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      score = 0;
+      answeredCount = 0;
+      document.getElementById('final-panel').style.display = 'none';
+      updateStats();
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicializar cuestionario
+    renderQuiz();
+    updateStats();
+  </script>
+</body>
+</html>
